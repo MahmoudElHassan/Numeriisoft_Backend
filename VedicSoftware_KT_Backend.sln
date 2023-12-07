@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.8.34316.72
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VedicSoftware_KT_Backend", "VedicSoftware_KT_Backend\VedicSoftware_KT_Backend.csproj", "{450741CA-4BCF-429D-BC01-2E2F39FC9903}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VedicSoftware_KT_XUnitTest", "VedicSoftware_KT_XUnitTest\VedicSoftware_KT_XUnitTest.csproj", "{565C4FAF-BBD1-45AB-8605-0716E8892810}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{450741CA-4BCF-429D-BC01-2E2F39FC9903}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{450741CA-4BCF-429D-BC01-2E2F39FC9903}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{450741CA-4BCF-429D-BC01-2E2F39FC9903}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{450741CA-4BCF-429D-BC01-2E2F39FC9903}.Release|Any CPU.Build.0 = Release|Any CPU
+		{565C4FAF-BBD1-45AB-8605-0716E8892810}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{565C4FAF-BBD1-45AB-8605-0716E8892810}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{565C4FAF-BBD1-45AB-8605-0716E8892810}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{565C4FAF-BBD1-45AB-8605-0716E8892810}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {85ABD2C4-EEDF-42ED-B6DB-BD4E49A6F926}
+	EndGlobalSection
+EndGlobal
