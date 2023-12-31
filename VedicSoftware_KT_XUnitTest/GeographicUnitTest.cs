@@ -20,6 +20,8 @@ public class GeographicUnitTest
     }
     #endregion
 
+    #region Tests
+
     [Fact]
     public void GetAllGeo_MappingDB_ReturnsListOfDB()
     {
@@ -75,4 +77,6 @@ public class GeographicUnitTest
         //call.Should().NotBeNull();
         //call.Equals(mapping.IsDelete == true);
     }
+
+    #endregion
 }

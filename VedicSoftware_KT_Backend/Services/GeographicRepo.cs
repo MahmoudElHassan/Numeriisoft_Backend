@@ -18,7 +18,7 @@ public class GeographicRepo : IGeographicRepo
     }
     #endregion
 
-    #region Methods
+    #region Public Methods
 
     public virtual List<ReadGeographicDTO> GetAll()
     {
@@ -26,7 +26,7 @@ public class GeographicRepo : IGeographicRepo
         return _mapper.Map<List<ReadGeographicDTO>>(dbGeographic);
     }
 
-    public virtual ReadGeographicDTO GetById(Guid id)
+    public virtual ReadGeographicDTO? GetById(Guid id)
     {
         var dbGeographic = _context.Set<Geographic>().Find(id);
 
@@ -137,6 +137,7 @@ public class GeographicRepo : IGeographicRepo
                 {"saturday",1 },
                 {"sunday",4 },
             };
+
         Dictionary<string, int> dicOfDays_night = new Dictionary<string, int>()
             {
                 {"monday",5 },
@@ -147,6 +148,7 @@ public class GeographicRepo : IGeographicRepo
                 {"saturday",6 },
                 {"sunday",2 },
             };
+
         string[] planet = new string[7] { "AMRIT", "KAAL", "SHUBH", "ROG", "UDVEG", "CHAL", "LABH" };
 
         var dayOfWeek = Time.DayOfWeek.ToString().ToLower();
@@ -154,6 +156,7 @@ public class GeographicRepo : IGeographicRepo
         string[] chaugadhiya = new string[16];
 
         int startIndexDay = dicOfDays_day[dayOfWeek];
+
         if (dicOfDays_day.ContainsKey(dayOfWeek))
         {
             for (int i = 0; i < 8; i++)
@@ -206,5 +209,20 @@ public class GeographicRepo : IGeographicRepo
 
         return await Task.FromResult(hora);
     }
+
     #endregion
 }
+
+//Rahu Kaal calculation
+
+//Step1: Take the sunrise and Sunset time
+//Step2: Take the difference between sunrise and sunset and divide the time into 8 equal parts
+//Step3: Rahu Kaal will come in particular segments/part depending upon the DAY
+
+//MONDAY     =>  Second part
+//SATURDAY   =>  Third part
+//FRIDAY     =>  Fourth part
+//WEDNESDAY  =>  Fifth part
+//THURSDAY   =>  Sixth part
+//TUESDAY    =>  Seventh part
+//SUNDAY     =>  Eighth part

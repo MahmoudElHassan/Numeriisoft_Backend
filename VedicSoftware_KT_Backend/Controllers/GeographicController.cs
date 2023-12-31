@@ -17,7 +17,7 @@ public class GeographicController : Controller
     }
     #endregion
 
-    #region Method
+    #region Controllers
     // GET: api/GetAllGeographic
     [HttpGet("GetAllGeographic")]
     public ActionResult<IEnumerable<ReadGeographicDTO>> GetGeographic()
@@ -32,9 +32,7 @@ public class GeographicController : Controller
         var geographic = _geographicRepo.GetById(id);
 
         if (geographic is null)
-        {
             return NotFound();
-        }
 
         return geographic;
     }
@@ -56,9 +54,7 @@ public class GeographicController : Controller
         var geographicDTO = _geographicRepo.Update(geographic);
 
         if (geographicDTO)
-        {
             return Ok(geographic);
-        }
 
         return NotFound();
     }
