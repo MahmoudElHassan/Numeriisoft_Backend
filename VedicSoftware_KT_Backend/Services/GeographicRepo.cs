@@ -83,27 +83,27 @@ public class GeographicRepo : IGeographicRepo
 
         // Sunrise & Sunset equations
         TimeZoneInfo cst = TimeZoneInfo.Utc;
-        SolarTimes solarTimes = new SolarTimes(dbModel.TimeZone, dbModel.Latitude, dbModel.Longitude);
-        dbModel.Sunrise = TimeZoneInfo.ConvertTimeFromUtc(solarTimes.Sunrise, cst);
-        dbModel.Sunset = TimeZoneInfo.ConvertTimeFromUtc(solarTimes.Sunset, cst);
+        SolarTimes solarTimes = new SolarTimes(geographic.TimeZone, geographic.Latitude, geographic.Longitude);
+        geographic.Sunrise = TimeZoneInfo.ConvertTimeFromUtc(solarTimes.Sunrise, cst);
+        geographic.Sunset = TimeZoneInfo.ConvertTimeFromUtc(solarTimes.Sunset, cst);
 
         // SunsetOfNextDay equations
-        var sunriseOfNextDay = dbModel.TimeZone.AddDays(1);
-        SolarTimes solarTimesOfNextDay = new SolarTimes(sunriseOfNextDay, dbModel.Latitude, dbModel.Longitude);
-        dbModel.SuriseOfNextDay = TimeZoneInfo.ConvertTimeFromUtc(solarTimesOfNextDay.Sunrise, cst);
+        var sunriseOfNextDay = geographic.TimeZone.AddDays(1);
+        SolarTimes solarTimesOfNextDay = new SolarTimes(sunriseOfNextDay, geographic.Latitude, geographic.Longitude);
+        geographic.SuriseOfNextDay = TimeZoneInfo.ConvertTimeFromUtc(solarTimesOfNextDay.Sunrise, cst);
 
         // DayLenght & NightLenght equations
-        var sunriseInSec = dbModel.Sunrise.TimeOfDay.TotalSeconds;
-        var sunsetInSec = dbModel.Sunset.TimeOfDay.TotalSeconds;
-        dbModel.DayLenght = ((int)sunsetInSec) - ((int)sunriseInSec);
+        var sunriseInSec = geographic.Sunrise.TimeOfDay.TotalSeconds;
+        var sunsetInSec = geographic.Sunset.TimeOfDay.TotalSeconds;
+        geographic.DayLenght = ((int)sunsetInSec) - ((int)sunriseInSec);
 
-        var sunriseOfNextDayInSec = dbModel.SuriseOfNextDay.TimeOfDay.TotalSeconds;
-        var sunsetTillMidnightInSec = 86400 - dbModel.Sunset.TimeOfDay.TotalSeconds;
-        dbModel.NightLenght = ((int)sunsetTillMidnightInSec) + ((int)sunriseOfNextDayInSec);
+        var sunriseOfNextDayInSec = geographic.SuriseOfNextDay.TimeOfDay.TotalSeconds;
+        var sunsetTillMidnightInSec = 86400 - geographic.Sunset.TimeOfDay.TotalSeconds;
+        geographic.NightLenght = ((int)sunsetTillMidnightInSec) + ((int)sunriseOfNextDayInSec);
 
         // Chaugadhiya & Hora save in Datatbase
-        dbModel.Chaugadhiya = AddChaugadhiya(dbModel.TimeZone).Result;
-        dbModel.Hora = AddHora(dbModel.TimeZone).Result;
+        geographic.Chaugadhiya = AddChaugadhiya(geographic.TimeZone).Result;
+        geographic.Hora = AddHora(geographic.TimeZone).Result;
 
 
         _context.Update(dbModel);
@@ -115,10 +115,10 @@ public class GeographicRepo : IGeographicRepo
     public virtual void DeleteById(Guid id)
     {
         var dbGeographic = _context.Set<Geographic>().Find(id);
+
         if (dbGeographic is not null && dbGeographic.GeographicId == id)
-        {
             _context.Set<Geographic>().Remove(dbGeographic);
-        }
+
         _context.SaveChanges();
     }
 

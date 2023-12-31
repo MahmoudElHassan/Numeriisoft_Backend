@@ -7,5 +7,4 @@ public interface IGeographicRepo
     ReadGeographicDTO Add(AddGeographicDTO geographic);
     bool Update(UpdateGeographicDTO geographic);
     void DeleteById(Guid id);
-
 }

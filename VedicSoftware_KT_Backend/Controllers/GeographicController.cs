@@ -64,8 +64,7 @@ public class GeographicController : Controller
     public IActionResult DeleteGeographic(Guid id)
     {
         _geographicRepo.DeleteById(id);
-
-        return NoContent();
+        return Ok();
     }
 
     #endregion

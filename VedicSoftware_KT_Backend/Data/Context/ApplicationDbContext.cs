@@ -32,6 +32,7 @@ public class ApplicationDbContext : DbContext
 
             if (entry.State == EntityState.Deleted) //&& entity is ISoftDelete
             {
+                entry.State = EntityState.Modified;
                 entity.GetType().GetProperty("IsDelete")?.SetValue(entity, true);
             }
             else
