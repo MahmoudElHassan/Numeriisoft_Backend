@@ -11,8 +11,7 @@ public class UpdateGeographicDTO
     public DateTime SuriseOfNextDay { get; set; }
     public int DayLenght { get; set; }
     public int NightLenght { get; set; }
-    public IList<string>? Chaugadhiya { get; set; }
+    public IEnumerable<string>? Chaugadhiya { get; set; }
     public IEnumerable<string>? Hora { get; set; }
-    //public bool IsDelete { get; set; }
-
+    public IEnumerable<DateTime>? Rahu_Kaal { get; set; }
 }

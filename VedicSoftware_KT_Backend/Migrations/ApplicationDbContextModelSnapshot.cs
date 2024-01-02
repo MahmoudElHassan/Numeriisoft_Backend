@@ -49,6 +49,9 @@ namespace VedicSoftware_KT_Backend.Migrations
                     b.Property<int>("NightLenght")
                         .HasColumnType("int");
 
+                    b.Property<string>("Rahu_Kaal")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("Sunrise")
                         .HasColumnType("datetime2");
 

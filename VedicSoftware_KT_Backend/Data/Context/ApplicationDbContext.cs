@@ -1,7 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
-using System.Reflection.Emit;
 
 namespace VedicSoftware_KT_Backend;
 
@@ -18,10 +16,13 @@ public class ApplicationDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Geographic>().Property(c => c.Chaugadhiya)
-            .HasConversion(v => JsonConvert.SerializeObject(v), v => JsonConvert.DeserializeObject<List<string>>(v));
+            .HasConversion(z => JsonConvert.SerializeObject(z), z => JsonConvert.DeserializeObject<List<string>>(z));
 
         modelBuilder.Entity<Geographic>().Property(h => h.Hora)
             .HasConversion(z => JsonConvert.SerializeObject(z), z => JsonConvert.DeserializeObject<List<string>>(z));
+
+        modelBuilder.Entity<Geographic>().Property(r => r.Rahu_Kaal)
+           .HasConversion(z => JsonConvert.SerializeObject(z), z => JsonConvert.DeserializeObject<List<DateTime>>(z));
     }
 
     public override int SaveChanges()

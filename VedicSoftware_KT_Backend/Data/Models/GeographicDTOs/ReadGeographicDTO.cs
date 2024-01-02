@@ -13,5 +13,6 @@ public class ReadGeographicDTO
     public int NightLenght { get; set; }
     public IEnumerable<string>? Chaugadhiya { get; set; }
     public IEnumerable<string>? Hora { get; set; }
+    public IEnumerable<DateTime>? Rahu_Kaal { get; set; }
     public bool IsDelete { get; set; }
 }

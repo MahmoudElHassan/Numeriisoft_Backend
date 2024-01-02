@@ -46,8 +46,6 @@ public class GeographicUnitTest
         geographic.Should().NotBeNull();
         geographic.Equals(new ReadGeographicDTO());
         dataMapping.TimeZone.CompareTo(addGeographicDTO.TimeZone);
-        //geographic.Should().BeEquivalentTo(dataMapping);
-        //geographic.TimeZone.Should().BeSameDateAs(addGeographicDTO.TimeZone);
     }
 
     [Fact]
@@ -60,7 +58,6 @@ public class GeographicUnitTest
 
         geographic.Should().NotBeNull();
         geographic.Equals(updateGeographicDTO); 
-        //geographic.Should().NotBe(false);
     }
 
     [Fact]
@@ -72,10 +69,10 @@ public class GeographicUnitTest
 
         var geographic = A.CallTo(() => _geographicRepo.DeleteById(dataMapping.GeographicId));
 
+        
         geographic.Should().NotBeNull();
         dataMapping.IsDelete.Should().BeFalse();
-        //call.Should().NotBeNull();
-        //call.Equals(mapping.IsDelete == true);
+        geographic.Equals(dataMapping.IsDelete == true);
     }
 
     #endregion

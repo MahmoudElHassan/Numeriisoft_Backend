@@ -48,23 +48,25 @@ public class GeographicRepo : IGeographicRepo
         dbModel.Sunrise = TimeZoneInfo.ConvertTimeFromUtc(solarTimes.Sunrise, cst);
         dbModel.Sunset = TimeZoneInfo.ConvertTimeFromUtc(solarTimes.Sunset, cst);
 
-        // SunsetOfNextDay equation
+        // Sunset Of NextDay equation
         var sunriseOfNextDay = dbModel.TimeZone.AddDays(1);
         SolarTimes solarTimesOfNextDay = new SolarTimes(sunriseOfNextDay, dbModel.Latitude, dbModel.Longitude);
         dbModel.SuriseOfNextDay = TimeZoneInfo.ConvertTimeFromUtc(solarTimesOfNextDay.Sunrise, cst);
 
-        // DayLenght & NightLenght equations
+        // Day Lenght equations
         var sunriseInSec = dbModel.Sunrise.TimeOfDay.TotalSeconds;
         var sunsetInSec = dbModel.Sunset.TimeOfDay.TotalSeconds;
         dbModel.DayLenght = ((int)sunsetInSec) - ((int)sunriseInSec);
 
+        // Night Lenght equations
         var sunriseOfNextDayInSec = dbModel.SuriseOfNextDay.TimeOfDay.TotalSeconds;
         var sunsetTillMidnightInSec = 86400 - dbModel.Sunset.TimeOfDay.TotalSeconds;
         dbModel.NightLenght = ((int)sunsetTillMidnightInSec) + ((int)sunriseOfNextDayInSec);
 
-        // Chaugadhiya & Hora save Datatbase
+        // Chaugadhiya , Hora & Rahu_Kaal save Datatbase
         dbModel.Chaugadhiya = AddChaugadhiya(dbModel.TimeZone).Result;
         dbModel.Hora = AddHora(dbModel.TimeZone).Result;
+        dbModel.Rahu_Kaal = AddRahu_Kaal(dbModel.Sunrise,dbModel.Sunset).Result;
 
         _context.Add(dbModel);
         _context.SaveChanges();
@@ -87,23 +89,25 @@ public class GeographicRepo : IGeographicRepo
         geographic.Sunrise = TimeZoneInfo.ConvertTimeFromUtc(solarTimes.Sunrise, cst);
         geographic.Sunset = TimeZoneInfo.ConvertTimeFromUtc(solarTimes.Sunset, cst);
 
-        // SunsetOfNextDay equations
+        // Sunset Of NextDay equations
         var sunriseOfNextDay = geographic.TimeZone.AddDays(1);
         SolarTimes solarTimesOfNextDay = new SolarTimes(sunriseOfNextDay, geographic.Latitude, geographic.Longitude);
         geographic.SuriseOfNextDay = TimeZoneInfo.ConvertTimeFromUtc(solarTimesOfNextDay.Sunrise, cst);
 
-        // DayLenght & NightLenght equations
+        // Day Lenght equations
         var sunriseInSec = geographic.Sunrise.TimeOfDay.TotalSeconds;
         var sunsetInSec = geographic.Sunset.TimeOfDay.TotalSeconds;
         geographic.DayLenght = ((int)sunsetInSec) - ((int)sunriseInSec);
 
+        // Night Lenght equations
         var sunriseOfNextDayInSec = geographic.SuriseOfNextDay.TimeOfDay.TotalSeconds;
         var sunsetTillMidnightInSec = 86400 - geographic.Sunset.TimeOfDay.TotalSeconds;
         geographic.NightLenght = ((int)sunsetTillMidnightInSec) + ((int)sunriseOfNextDayInSec);
 
-        // Chaugadhiya & Hora save in Datatbase
+        // Chaugadhiya , Hora & Rahu_Kaal save Datatbase
         geographic.Chaugadhiya = AddChaugadhiya(geographic.TimeZone).Result;
         geographic.Hora = AddHora(geographic.TimeZone).Result;
+        geographic.Rahu_Kaal = AddRahu_Kaal(geographic.Sunrise, geographic.Sunset).Result;
 
 
         _context.Update(dbModel);
@@ -210,19 +214,45 @@ public class GeographicRepo : IGeographicRepo
         return await Task.FromResult(hora);
     }
 
+    private async Task<DateTime[]> AddRahu_Kaal(DateTime sunrise,DateTime sunset)
+    {
+        Dictionary<string, int> dicOfDays = new Dictionary<string, int>()
+            {
+                {"monday", 1 },
+                {"saturday", 2 },
+                {"friday", 3 },
+                {"wednesday", 4 },
+                {"thursday", 5 },
+                {"tuesday", 6 },
+                {"sunday", 7 },
+              //MONDAY     =>  Second part
+              //SATURDAY   =>  Third part
+              //FRIDAY     =>  Fourth part
+              //WEDNESDAY  =>  Fifth part
+              //THURSDAY   =>  Sixth part
+              //TUESDAY    =>  Seventh part
+              //SUNDAY     =>  Eighth part
+            };
+
+        DateTime[] rahuKaal = new DateTime[2];
+
+        var dayOfWeek = sunrise.DayOfWeek.ToString().ToLower();
+        int startIndex = dicOfDays[dayOfWeek];
+
+        var dayLength = sunset - sunrise;
+        var part = dayLength / 8;
+
+        var start = part * startIndex;
+        var end = part * (startIndex + 1);
+
+        if (dicOfDays.ContainsKey(dayOfWeek))
+        {
+            rahuKaal[0] = sunrise.Add(start);
+            rahuKaal[1] = sunrise.Add(end);
+        }
+
+        return await Task.FromResult(rahuKaal);
+    }
+
     #endregion
 }
-
-//Rahu Kaal calculation
-
-//Step1: Take the sunrise and Sunset time
-//Step2: Take the difference between sunrise and sunset and divide the time into 8 equal parts
-//Step3: Rahu Kaal will come in particular segments/part depending upon the DAY
-
-//MONDAY     =>  Second part
-//SATURDAY   =>  Third part
-//FRIDAY     =>  Fourth part
-//WEDNESDAY  =>  Fifth part
-//THURSDAY   =>  Sixth part
-//TUESDAY    =>  Seventh part
-//SUNDAY     =>  Eighth part
