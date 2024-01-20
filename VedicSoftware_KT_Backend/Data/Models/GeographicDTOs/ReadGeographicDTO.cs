@@ -11,6 +11,7 @@ public class ReadGeographicDTO
     public DateTime SuriseOfNextDay { get; set; }
     public int DayLenght { get; set; }
     public int NightLenght { get; set; }
+    public string Vara { get; set; }
     public IEnumerable<string>? Chaugadhiya { get; set; }
     public IEnumerable<string>? Hora { get; set; }
     public IEnumerable<DateTime>? Rahu_Kaal { get; set; }

@@ -42,6 +42,8 @@ public class GeographicRepo : IGeographicRepo
 
         dbModel.GeographicId = Guid.NewGuid();
 
+        dbModel.Vara = dbModel.TimeZone.DayOfWeek.ToString();
+
         // Sunrise & Sunset equations
         TimeZoneInfo cst = TimeZoneInfo.Utc;
         SolarTimes solarTimes = new SolarTimes(dbModel.TimeZone, dbModel.Latitude, dbModel.Longitude);
@@ -82,6 +84,8 @@ public class GeographicRepo : IGeographicRepo
             return false;
 
         _mapper.Map(geographic, dbModel);
+
+        geographic.Vara = geographic.TimeZone.DayOfWeek.ToString();
 
         // Sunrise & Sunset equations
         TimeZoneInfo cst = TimeZoneInfo.Utc;

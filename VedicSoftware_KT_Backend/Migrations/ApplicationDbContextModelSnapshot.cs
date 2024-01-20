@@ -64,6 +64,10 @@ namespace VedicSoftware_KT_Backend.Migrations
                     b.Property<DateTime>("TimeZone")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Vara")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("GeographicId");
 
                     b.ToTable("Geographics");

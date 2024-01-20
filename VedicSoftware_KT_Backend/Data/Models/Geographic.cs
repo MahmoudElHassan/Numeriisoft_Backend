@@ -17,6 +17,7 @@ public class Geographic
     public DateTime SuriseOfNextDay { get; set; } = new DateTime();
     public int DayLenght { get; set; } = 0;
     public int NightLenght { get; set; } = 0;
+    public string Vara { get; set; } = string.Empty;
     public IEnumerable<string>? Chaugadhiya { get; set; }
     public IEnumerable<string>? Hora { get; set; }
     public IEnumerable<DateTime>? Rahu_Kaal { get; set; }
