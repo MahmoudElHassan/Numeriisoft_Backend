@@ -46,15 +46,17 @@ public class GeographicUnitTest
         geographic.Should().NotBeNull();
         geographic.Equals(new ReadGeographicDTO());
         dataMapping.TimeZone.CompareTo(addGeographicDTO.TimeZone);
+        dataMapping.Vara.Should().ToString();
+        dataMapping.Rahu_Kaal.Should().NotContainNulls();
     }
 
     [Fact]
-    public void UpdateGeo_SaveAllNewDB_ReturnTrue()
+    public void EditGeo_SaveAllNewDB_ReturnTrue()
     {
         var updateGeographicDTO = A.Fake<UpdateGeographicDTO>();
         var dataMapping = _mapper.Map<Geographic>(updateGeographicDTO);
 
-        var geographic = A.CallTo(() => _geographicRepo.Update(updateGeographicDTO)).Returns(true);
+        var geographic = A.CallTo(() => _geographicRepo.Edit(updateGeographicDTO)).Returns(true);
 
         geographic.Should().NotBeNull();
         geographic.Equals(updateGeographicDTO); 

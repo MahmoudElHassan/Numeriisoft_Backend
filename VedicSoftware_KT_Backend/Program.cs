@@ -21,6 +21,7 @@ builder.Services.AddAutoMapper(typeof(AutoMapperProfile).Assembly);
 
 #region Reposatories
 builder.Services.AddScoped<IGeographicRepo, GeographicRepo>();
+builder.Services.AddScoped<IPanchangRepo, PanchangRepo>();
 #endregion
 
 #region Allow Cors
