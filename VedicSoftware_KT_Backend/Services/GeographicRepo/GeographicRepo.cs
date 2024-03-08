@@ -3,6 +3,9 @@ using Innovative.SolarCalculator;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Microsoft.IdentityModel.Tokens;
 using System;
+using System.Data;
+using System.Linq;
+using System.Numerics;
 
 namespace VedicSoftware_KT_Backend;
 
@@ -10,229 +13,144 @@ public class GeographicRepo : IGeographicRepo
 {
     #region Field
     private readonly ApplicationDbContext _context;
-    private readonly IMapper _mapper;
     private readonly IPanchangRepo _panchangRepo;
+    private readonly IPlantsAspectsRepo _plants;
     #endregion
 
     #region Ctor
-    public GeographicRepo(ApplicationDbContext context, IMapper mapper, IPanchangRepo panchangRepo)
+    public GeographicRepo(ApplicationDbContext context, IPanchangRepo panchangRepo,
+        IPlantsAspectsRepo plants)
     {
         _context = context;
-        _mapper = mapper;
         _panchangRepo = panchangRepo;
+        _plants = plants;
     }
     #endregion
 
     #region Public Methods
 
-    public virtual async Task<List<ReadGeographicDTO>> GetAll()
+    public virtual async Task<Geographic> Add(AddGeographicDTO geographic)
     {
-        var dbGeographic = _context.Set<Geographic>().ToList().Where(d => d.IsDelete == false);
-        return await Task.FromResult(_mapper.Map<List<ReadGeographicDTO>>(dbGeographic));
-    }
+        var dbModel = new Geographic();
 
-    public virtual async Task<ReadGeographicDTO> GetById(Guid id)
-    {
-        var dbGeographic = _context.Set<Geographic>().Find(id);
+        #region Date, Time, Longitude, Latitude, TimeZone, Place & DateLightSaving
+        dbModel.Date = geographic.DateTime.ToString("dd/MM/yyyy");
+        dbModel.Time = geographic.DateTime.ToString("hh:mm:ss");
+        dbModel.Longitude = geographic.Longitude;
+        dbModel.Latitude = geographic.Latitude;
+        dbModel.Timezone = geographic.Timezone;
+        dbModel.Place = geographic.Place;
+        dbModel.DateLightSaving = geographic.DateLightSaving;
+        #endregion
 
-        if (dbGeographic is null || dbGeographic.IsDelete is true)
-            return null;
+        #region Dates in String
+        string date = geographic.DateTime.ToUniversalTime().ToString("dd/MM/yyyy");
+        string dateNext = geographic.DateTime.ToUniversalTime().AddDays(1).ToString("dd/MM/yyyy");
+        //string dateNext2 = geographic.DateTime.ToUniversalTime().AddDays(2).ToString("dd/MM/yyyy");
+        #endregion
 
-        return await Task.FromResult(_mapper.Map<ReadGeographicDTO>(dbGeographic));
-    }
-
-    public virtual async Task<ReadGeographicDTO> Add(AddGeographicDTO geographic)
-    {
-        var dbModel = _mapper.Map<Geographic>(geographic);
-
-        dbModel.GeographicId = Guid.NewGuid();
-
-        #region Sunrise & Sunset equations & save in Database
+        #region Sunrise & Sunset equations
         TimeZoneInfo cst = TimeZoneInfo.Utc;
-        SolarTimes solarTimes = new SolarTimes(dbModel.TimeZone.ToUniversalTime(), dbModel.Latitude, dbModel.Longitude);
-        dbModel.Sunrise = TimeZoneInfo.ConvertTimeFromUtc(solarTimes.Sunrise, cst).ToUniversalTime();
-        dbModel.Sunset = TimeZoneInfo.ConvertTimeFromUtc(solarTimes.Sunset, cst).ToUniversalTime();
+        SolarTimes solarTimes = new SolarTimes(geographic.DateTime.ToUniversalTime(), dbModel.Latitude, dbModel.Longitude);
+        dbModel.Sunrise = TimeZoneInfo.ConvertTimeFromUtc(solarTimes.Sunrise, cst).AddMinutes(dbModel.Timezone);
+        dbModel.Sunset = TimeZoneInfo.ConvertTimeFromUtc(solarTimes.Sunset, cst).AddMinutes(dbModel.Timezone);
         #endregion
 
-        #region Sunset Of NextDay equation & save in Database
-        var sunriseOfNextDay = dbModel.TimeZone.AddDays(1).ToUniversalTime();
+        #region Sunset Of NextDay equation
+        var sunriseOfNextDay = geographic.DateTime.AddDays(1).ToUniversalTime();
         SolarTimes solarTimesOfNextDay = new SolarTimes(sunriseOfNextDay, dbModel.Latitude, dbModel.Longitude);
-        dbModel.SuriseOfNextDay = TimeZoneInfo.ConvertTimeFromUtc(solarTimesOfNextDay.Sunrise, cst);
+        dbModel.SuriseOfNextDay = TimeZoneInfo.ConvertTimeFromUtc(solarTimesOfNextDay.Sunrise, cst).ToUniversalTime().AddMinutes(dbModel.Timezone);
         #endregion
 
-        #region Day Lenght & save in Database
+        #region Day Lenght
         var sunriseInSec = dbModel.Sunrise.ToUniversalTime().TimeOfDay.TotalSeconds;
         var sunsetInSec = dbModel.Sunset.ToUniversalTime().TimeOfDay.TotalSeconds;
         dbModel.DayLenght = ((int)sunsetInSec) - ((int)sunriseInSec);
         #endregion
 
-        #region Night Lenght & save in Database
+        #region Night Lenght
         var sunriseOfNextDayInSec = dbModel.SuriseOfNextDay.ToUniversalTime().TimeOfDay.TotalSeconds;
         var sunsetTillMidnightInSec = 86400 - dbModel.Sunset.ToUniversalTime().TimeOfDay.TotalSeconds;
         dbModel.NightLenght = ((int)sunsetTillMidnightInSec) + ((int)sunriseOfNextDayInSec);
         #endregion
 
-        #region Chaugadhiya , Hora , Rahu Kaal & Vara save in Datatbase
-        dbModel.Chaugadhiya = AddChaugadhiya(dbModel.TimeZone.ToUniversalTime()).Result;
-        dbModel.Hora = AddHora(dbModel.TimeZone.ToUniversalTime()).Result;
-        dbModel.Rahu_Kaal = AddRahu_Kaal(dbModel.Sunrise.ToUniversalTime(), dbModel.Sunset).Result;
-        dbModel.Vara = dbModel.TimeZone.DayOfWeek.ToString();
+        #region Chaugadhiya , Hora , Rahu Kaal & Vara
+        dbModel.Chaugadhiya = AddChaugadhiya(dbModel.Sunrise.ToUniversalTime());
+        dbModel.Hora = AddHora(geographic.DateTime.ToUniversalTime());
+        dbModel.Rahu_Kaal = AddRahu_Kaal(dbModel.Sunrise.ToUniversalTime(), dbModel.Sunset.ToUniversalTime());
+        dbModel.Vara = geographic.DateTime.DayOfWeek.ToString();
         #endregion
 
-        #region Sun & Moon save in Database
-        var date = dbModel.TimeZone.ToUniversalTime().ToString("dd/MM/yyyy");
-        var dateNext = dbModel.TimeZone.ToUniversalTime().AddDays(1).ToString("dd/MM/yyyy");
-        var dateNext2 = dbModel.TimeZone.ToUniversalTime().AddDays(2).ToString("dd/MM/yyyy");
+        #region Sun & Moon (Degree, Sign & Longtitude)
 
-        List<double> Sun = new List<double>(_panchangRepo.calSunDegree(dbModel.TimeZone.ToUniversalTime(), date, dateNext).Result);
-        List<double> Moon = new List<double>(_panchangRepo.calMoonDegree(dbModel.TimeZone.ToUniversalTime(), date, dateNext).Result);
+        List<double> Sun = new List<double>(_panchangRepo.calSunDegree(geographic.DateTime.ToUniversalTime(), date, dateNext).Result);
+        List<double> Moon = new List<double>(_panchangRepo.calMoonDegree(geographic.DateTime.ToUniversalTime(), date, dateNext).Result);
 
-        List<double> SunNext = new List<double>(_panchangRepo.calSunDegree(dbModel.TimeZone.ToUniversalTime(), dateNext, dateNext2).Result);
-        List<double> MoonNext = new List<double>(_panchangRepo.calMoonDegree(dbModel.TimeZone.ToUniversalTime(), dateNext, dateNext2).Result);
+        //List<double> SunNext = new List<double>(_panchangRepo.calSunDegree(geographic.DateTime.ToUniversalTime(), dateNext, dateNext2).Result);
+        //List<double> MoonNext = new List<double>(_panchangRepo.calMoonDegree(geographic.DateTime.ToUniversalTime(), dateNext, dateNext2).Result);
 
-        dbModel.SunDegree = _panchangRepo.GetSec_IntoDegreeMinSec(Sun[0]).Result.ToString();
-        dbModel.MoonDegree = _panchangRepo.GetSec_IntoDegreeMinSec(Moon[0]).Result.ToString();
+        dbModel.SunDegree = _panchangRepo.GetSec_IntoDegreeMinSec(Sun[0]).ToString();
+        dbModel.MoonDegree = _panchangRepo.GetSec_IntoDegreeMinSec(Moon[0]).ToString();
 
-        dbModel.SunSign = AddSign(Sun[1]).Result;
-        dbModel.MoonSign = AddSign(Moon[1]).Result;
+        dbModel.SunSign = AddSign(Sun[1]);
+        dbModel.MoonSign = AddSign(Moon[1]);
 
-        dbModel.SunLongitude = _panchangRepo.GetSignDegreeMinSecInto_Deg(dbModel.SunDegree, Sun[1]).Result;
-        dbModel.MoonLongitude = _panchangRepo.GetSignDegreeMinSecInto_Deg(dbModel.MoonDegree, Moon[1]).Result;
+        dbModel.SunLongitude = _panchangRepo.GetSignDegreeMinSecInto_Deg(dbModel.SunDegree, Sun[1]);
+        dbModel.MoonLongitude = _panchangRepo.GetSignDegreeMinSecInto_Deg(dbModel.MoonDegree, Moon[1]);
+
         #endregion
 
-        #region Yoga & TithiAndKaran save in Database
-        var sunDegreeNext = _panchangRepo.GetSec_IntoDegreeMinSec(SunNext[0]).Result.ToString();
-        var moonDegreeNext = _panchangRepo.GetSec_IntoDegreeMinSec(MoonNext[0]).Result.ToString();
+        #region Nakshatra , Yoga , Tithi & Karan
 
-        var sunLongitudeNext = _panchangRepo.GetSignDegreeMinSecInto_Deg(sunDegreeNext, SunNext[1]).Result;
-        var moonLongitudeNext = _panchangRepo.GetSignDegreeMinSecInto_Deg(moonDegreeNext, MoonNext[1]).Result;
+        dbModel.Nakshatra = AddNakshatra(dbModel.MoonDegree, dbModel.MoonSign);
 
-        string[] yogaResult = AddYoga(dbModel.Sunrise.ToUniversalTime(), dbModel.SunLongitude, dbModel.MoonLongitude, sunLongitudeNext, moonLongitudeNext).Result;
+        //var sunDegreeNext = _panchangRepo.GetSec_IntoDegreeMinSec(SunNext[0]).ToString();
+        //var moonDegreeNext = _panchangRepo.GetSec_IntoDegreeMinSec(MoonNext[0]).ToString();
+
+        //var sunLongitudeNext = _panchangRepo.GetSignDegreeMinSecInto_Deg(sunDegreeNext, SunNext[1]);
+        //var moonLongitudeNext = _panchangRepo.GetSignDegreeMinSecInto_Deg(moonDegreeNext, MoonNext[1]);
+
+        string[] yogaResult = AddYoga(dbModel.Sunrise.ToUniversalTime(), dbModel.SunLongitude, dbModel.MoonLongitude);
 
         dbModel.Yoga = yogaResult[0];
 
-        dbModel.YogaEndTime = Convert.ToDateTime(yogaResult[1]).ToUniversalTime();
+        //dbModel.YogaEndTime = Convert.ToDateTime(yogaResult[1]).AddMinutes(dbModel.Timezone);
 
-        List<string> TithiAndKaranList = new List<string>(AddTithiAndKaran(dbModel.Sunrise.ToUniversalTime(), dbModel.SunLongitude, dbModel.MoonLongitude, sunLongitudeNext, moonLongitudeNext).Result);
+        List<string> TithiAndKaranList = new List<string>(AddTithiAndKaran(dbModel.Sunrise.ToUniversalTime(), dbModel.SunLongitude, dbModel.MoonLongitude));
 
-        dbModel.Karan = TithiAndKaranList.GetRange(0,2);
+        dbModel.Karan = TithiAndKaranList.GetRange(0, 2);
 
         dbModel.Tithi = TithiAndKaranList[2];
 
-        dbModel.TithiEndTime = Convert.ToDateTime(TithiAndKaranList[3]).ToUniversalTime();
+        //dbModel.TithiEndTime = Convert.ToDateTime(TithiAndKaranList[3]).AddMinutes(dbModel.Timezone);
         #endregion
 
-        _context.Add(dbModel);
-        _context.SaveChanges();
+        #region Plants Aspects
 
-        return await Task.FromResult(_mapper.Map<ReadGeographicDTO>(dbModel));
-    }
+        dbModel.SunAspects = _plants.AddSunAspects(geographic.DateTime.ToUniversalTime(), date, dateNext).Result;
+        dbModel.MoonAspects = _plants.AddMoonAspects(geographic.DateTime.ToUniversalTime(), date, dateNext).Result;
+        dbModel.MarsAspects = _plants.AddMarsAspects(geographic.DateTime.ToUniversalTime(), date, dateNext).Result;
+        dbModel.MercuryAspects = _plants.AddMercuryAspects(geographic.DateTime.ToUniversalTime(), date, dateNext).Result;
+        dbModel.JupiterAspects = _plants.AddJupiterAspects(geographic.DateTime.ToUniversalTime(), date, dateNext).Result;
+        dbModel.MoonAspects = _plants.AddMoonAspects(geographic.DateTime.ToUniversalTime(), date, dateNext).Result;
+        dbModel.VenusAspects = _plants.AddVenusAspects(geographic.DateTime.ToUniversalTime(), date, dateNext).Result;
+        dbModel.SaturnAspects = _plants.AddSaturnAspects(geographic.DateTime.ToUniversalTime(), date, dateNext).Result;
+        dbModel.RahuAspects = _plants.AddRahuAspects(geographic.DateTime.ToUniversalTime(), date, dateNext).Result;
+        dbModel.KetuAspects = _plants.AdKKetuAspects(geographic.DateTime.ToUniversalTime(), date, dateNext).Result;
+        dbModel.UranusAspects = _plants.AddUranusAspects(geographic.DateTime.ToUniversalTime(), date, dateNext).Result;
+        dbModel.NeptuneAspects = _plants.AddNeptuneAspects(geographic.DateTime.ToUniversalTime(), date, dateNext).Result;
+        dbModel.PlutoAspects = _plants.AddPlutoAspects(geographic.DateTime.ToUniversalTime(), date, dateNext).Result;
 
-    public virtual async Task<bool> Edit(UpdateGeographicDTO geographic)
-    {
-        var dbModel = _context.Set<Geographic>().Find(geographic.GeographicId);
-
-        if (dbModel is null || dbModel.IsDelete is true)
-            return false;
-
-        #region Sunrise & Sunset equations save in Database
-        TimeZoneInfo cst = TimeZoneInfo.Utc;
-        SolarTimes solarTimes = new SolarTimes(geographic.TimeZone, geographic.Latitude, geographic.Longitude);
-        geographic.Sunrise = TimeZoneInfo.ConvertTimeFromUtc(solarTimes.Sunrise, cst);
-        geographic.Sunset = TimeZoneInfo.ConvertTimeFromUtc(solarTimes.Sunset, cst);
         #endregion
 
-        #region Sunset Of NextDay equations save in Database
-        var sunriseOfNextDay = geographic.TimeZone.AddDays(1);
-        SolarTimes solarTimesOfNextDay = new SolarTimes(sunriseOfNextDay, geographic.Latitude, geographic.Longitude);
-        geographic.SuriseOfNextDay = TimeZoneInfo.ConvertTimeFromUtc(solarTimesOfNextDay.Sunrise, cst);
-        #endregion
-
-        #region Day Lenght equations save in Database
-        var sunriseInSec = geographic.Sunrise.TimeOfDay.TotalSeconds;
-        var sunsetInSec = geographic.Sunset.TimeOfDay.TotalSeconds;
-        geographic.DayLenght = ((int)sunsetInSec) - ((int)sunriseInSec);
-        #endregion
-
-        #region Night Lenght equations save in Database
-        var sunriseOfNextDayInSec = geographic.SuriseOfNextDay.TimeOfDay.TotalSeconds;
-        var sunsetTillMidnightInSec = 86400 - geographic.Sunset.TimeOfDay.TotalSeconds;
-        geographic.NightLenght = ((int)sunsetTillMidnightInSec) + ((int)sunriseOfNextDayInSec);
-        #endregion
-
-        #region Chaugadhiya , Hora , Rahu_Kaal & Vara save in Datatbase
-        geographic.Chaugadhiya = AddChaugadhiya(geographic.TimeZone).Result;
-        geographic.Hora = AddHora(geographic.TimeZone).Result;
-        geographic.Rahu_Kaal = AddRahu_Kaal(geographic.Sunrise, geographic.Sunset).Result;
-        geographic.Vara = geographic.TimeZone.DayOfWeek.ToString();
-        #endregion
-
-        #region Sun & Moon save in Database
-        var date = geographic.TimeZone.ToString("dd/MM/yyyy");
-        var dateNext = geographic.TimeZone.AddDays(1).ToString("dd/MM/yyyy");
-        var dateNext2 = geographic.TimeZone.AddDays(2).ToString("dd/MM/yyyy");
-
-        List<double> Sun = new List<double>(_panchangRepo.calSunDegree(geographic.TimeZone, date, dateNext).Result);
-        List<double> Moon = new List<double>(_panchangRepo.calMoonDegree(geographic.TimeZone, date, dateNext).Result);
-
-        List<double> SunNext = new List<double>(_panchangRepo.calSunDegree(geographic.TimeZone, dateNext, dateNext2).Result);
-        List<double> MoonNext = new List<double>(_panchangRepo.calMoonDegree(geographic.TimeZone, dateNext, dateNext2).Result);
-
-        geographic.SunDegree = _panchangRepo.GetSec_IntoDegreeMinSec(Sun[0]).Result.ToString();
-        geographic.MoonDegree = _panchangRepo.GetSec_IntoDegreeMinSec(Moon[0]).Result.ToString();
-
-        geographic.SunSign = AddSign(Sun[1]).Result;
-        geographic.MoonSign = AddSign(Moon[1]).Result;
-
-        geographic.SunLongitude = _panchangRepo.GetSignDegreeMinSecInto_Deg(geographic.SunDegree, Sun[1]).Result;
-        geographic.MoonLongitude = _panchangRepo.GetSignDegreeMinSecInto_Deg(geographic.MoonDegree, Moon[1]).Result;
-        #endregion
-
-        #region Yoga & TithiAndKaran save in Database
-        var sunDegreeNext = _panchangRepo.GetSec_IntoDegreeMinSec(SunNext[0]).Result.ToString();
-        var moonDegreeNext = _panchangRepo.GetSec_IntoDegreeMinSec(MoonNext[0]).Result.ToString();
-
-        var sunLongitudeNext = _panchangRepo.GetSignDegreeMinSecInto_Deg(sunDegreeNext, SunNext[1]).Result;
-        var moonLongitudeNext = _panchangRepo.GetSignDegreeMinSecInto_Deg(moonDegreeNext, MoonNext[1]).Result;
-
-        string[] yogaResult = AddYoga(geographic.Sunrise.ToUniversalTime(), geographic.SunLongitude, geographic.MoonLongitude, sunLongitudeNext, moonLongitudeNext).Result;
-
-        geographic.Yoga = yogaResult[0];
-
-        geographic.YogaEndTime = Convert.ToDateTime(yogaResult[1]).ToUniversalTime();
-
-        List<string> TithiAndKaranList = new List<string>(AddTithiAndKaran(geographic.Sunrise.ToUniversalTime(), geographic.SunLongitude, geographic.MoonLongitude, sunLongitudeNext, moonLongitudeNext).Result);
-
-        geographic.Karan = TithiAndKaranList.GetRange(0,2);
-
-        geographic.Tithi = TithiAndKaranList[2];
-            
-        geographic.TithiEndTime = Convert.ToDateTime(TithiAndKaranList[3]).ToUniversalTime();
-        #endregion
-
-        _mapper.Map(geographic, dbModel);
-
-        _context.Update(dbModel);
-        _context.SaveChanges();
-
-        return await Task.FromResult(true);
-    }
-
-    public virtual async void DeleteById(Guid id)
-    {
-        var dbGeographic = _context.Set<Geographic>().Find(id);
-
-        if (dbGeographic is not null && dbGeographic.GeographicId == id)
-            await Task.FromResult(_context.Set<Geographic>().Remove(dbGeographic));
-
-        await Task.FromResult(_context.SaveChanges());
+        return await Task.FromResult(dbModel);
     }
 
     #endregion
 
     #region Private Method
 
-    private async Task<string[]> AddChaugadhiya(DateTime Time)
+    private static string[] AddChaugadhiya(DateTime Time)
     {
         Dictionary<string, int> dicOfDays_day = new Dictionary<string, int>()
             {
@@ -256,7 +174,8 @@ public class GeographicRepo : IGeographicRepo
                 {"sunday",2 },
             };
 
-        string[] planet = new string[7] { "AMRIT", "KAAL", "SHUBH", "ROG", "UDVEG", "CHAL", "LABH" };
+        string[] planetDay = new string[7] { "AMRIT", "KAAL", "SHUBH", "ROG", "UDVEG", "CHAL", "LABH" };
+        string[] planetNight = new string[7] { "AMRIT", "CHAL", "ROG", "KAAL", "LABH", "UDVEG", "SHUBH" };
 
         var dayOfWeek = Time.DayOfWeek.ToString().ToLower();
 
@@ -268,7 +187,7 @@ public class GeographicRepo : IGeographicRepo
         {
             for (int i = 0; i < 8; i++)
             {
-                chaugadhiya[i] = planet[startIndexDay];
+                chaugadhiya[i] = planetDay[startIndexDay];
                 startIndexDay = (startIndexDay == 6) ? 0 : (startIndexDay + 1);
             }
         }
@@ -278,27 +197,27 @@ public class GeographicRepo : IGeographicRepo
         {
             for (int i = 8; i < 16; i++)
             {
-                chaugadhiya[i] = planet[startIndexNight];
+                chaugadhiya[i] = planetNight[startIndexNight];
                 startIndexNight = (startIndexNight == 6) ? 0 : (startIndexNight + 1);
             }
         }
 
-        return await Task.FromResult(chaugadhiya);
+        return chaugadhiya;
     }
 
-    private async Task<string[]> AddHora(DateTime Time)
+    private static string[] AddHora(DateTime Time)
     {
         Dictionary<string, int> dicOfDays = new Dictionary<string, int>()
             {
-                {"monday",0 },
-                {"tuesday",1 },
+                {"monday",3 },
+                {"tuesday",6 },
                 {"wednesday",2 },
-                {"thursday",3 },
-                {"friday",4 },
-                {"saturday",5 },
-                {"sunday",6 },
+                {"thursday",5 },
+                {"friday",1 },
+                {"saturday",4 },
+                {"sunday",0 },
             };
-        string[] planet = new string[7] { "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Sun" };
+        string[] planet = new string[7] { "Sun", "Venus", "Mercury", "Moon", "Saturn", "Jupiter", "Mars" };
         string[] hora = new string[24];
 
         var dayOfWeek = Time.DayOfWeek.ToString().ToLower();
@@ -314,10 +233,10 @@ public class GeographicRepo : IGeographicRepo
             }
         }
 
-        return await Task.FromResult(hora);
+        return hora;
     }
 
-    private async Task<DateTime[]> AddRahu_Kaal(DateTime sunrise,DateTime sunset)
+    private DateTime[] AddRahu_Kaal(DateTime sunrise, DateTime sunset)
     {
         Dictionary<string, int> dicOfDays = new Dictionary<string, int>()
             {
@@ -347,10 +266,10 @@ public class GeographicRepo : IGeographicRepo
             rahuKaal[1] = sunrise.Add(end);
         }
 
-        return await Task.FromResult(rahuKaal);
+        return rahuKaal;
     }
 
-    private async Task<string> AddSign(double signNo)
+    private static string AddSign(double signNo)
     {
         Dictionary<double, string> zodiacDic = new Dictionary<double, string>()
             {
@@ -370,12 +289,30 @@ public class GeographicRepo : IGeographicRepo
 
         string signName = zodiacDic[(signNo - 1)];
 
-        return await Task.FromResult(signName);
+        return signName;
     }
 
-    private async Task<string[]> AddYoga(DateTime sunrise,double sunLongitude, double moonLongitude,double sunLongitudeNext,double moonLongitudeNext)
+    private string AddNakshatra(string moonDegree, string moonSign)
     {
-        var yoga = new string[2];
+        string nakshtra = "";
+        var moonDegInSec = _panchangRepo.GetDegreeMinSecInto_Sec(moonDegree);
+
+        List<AvakhadaChakra> dtb = _context.Set<AvakhadaChakra>().Where(x => x.ZodiacSign.Contains(moonSign)).Select(x => x).ToList();
+        foreach (var dt in dtb)
+        {
+            if ((_panchangRepo.GetDegreeMinSecInto_Sec(dt.StartDegree) < moonDegInSec) &&
+                (moonDegInSec <= _panchangRepo.GetDegreeMinSecInto_Sec(dt.EndDegree)))
+            {
+                nakshtra = dt.NakshatraNameToBeDisplayed;
+                break;
+            }
+        }
+        return nakshtra;
+    }
+
+    private static string[] AddYoga(DateTime sunrise, double sunLongitude, double moonLongitude)
+    {
+        var yoga = new string[1];
 
         Dictionary<int, string> yogaDic = new Dictionary<int, string>()
         {
@@ -408,43 +345,46 @@ public class GeographicRepo : IGeographicRepo
             {27,"VAIDHRITI" },
         };
 
-        double nithyaYoga = (sunLongitude + moonLongitude) / ( 13 + (20 / 60));
+        double nithyaYoga = (sunLongitude + moonLongitude) / (13 + (20 / 60));
 
         if (nithyaYoga > 27)
         {
             nithyaYoga -= 27;
         }
 
-        double nithyaYogaNext = (sunLongitudeNext + moonLongitudeNext) / ( 13 + (20 / 60));
+        double yogaIndex = Math.Ceiling(nithyaYoga);
 
-        if (nithyaYogaNext > 27)
-        {
-            nithyaYogaNext -= 27;
-        }
+        yoga[0] = yogaDic[Convert.ToInt32(yogaIndex)];
 
-        double dayInYoga = nithyaYogaNext - nithyaYoga;
-        double hourInYoga = dayInYoga / 24;
+        return yoga;
 
-        double yogaEnd = Math.Ceiling(nithyaYoga);
+        //double nithyaYogaNext = (sunLongitudeNext + moonLongitudeNext) / (13 + (20 / 60));
 
-        double yogaEndByHours = (yogaEnd - nithyaYoga) / hourInYoga;
+        //if (nithyaYogaNext > 27)
+        //{
+        //    nithyaYogaNext -= 27;
+        //}
 
-        double diffInTimeByHours = (sunrise.TimeOfDay.TotalMinutes - 330) / 60; //converted 5:30 am into hours
+        //double dayInYoga = nithyaYogaNext - nithyaYoga;
+        //double hourInYoga = dayInYoga / 24;
 
-        double UpTo = yogaEndByHours - diffInTimeByHours;
+        //double yogaEnd = Math.Ceiling(nithyaYoga);
 
-        DateTime yogaUpTo = sunrise.AddHours(UpTo);
+        //double yogaEndByHours = (yogaEnd - nithyaYoga) / hourInYoga;
 
-        yoga[0] = yogaDic[Convert.ToInt32(Math.Floor(nithyaYoga))];
-        yoga[1] = yogaUpTo.ToString();
+        //double diffInTimeByHours = (sunrise.TimeOfDay.TotalMinutes + 330) / 60; //converted 5:30 am into hours
 
-        return await Task.FromResult(yoga);
+        //double UpTo = yogaEndByHours - diffInTimeByHours;
+
+        //DateTime yogaUpTo = sunrise.AddHours(yogaEndByHours);
+
+        //yoga[1] = yogaUpTo.ToString();
     }
 
-    private async Task<string[]> AddTithiAndKaran(DateTime sunrise,double sunLongitude, double moonLongitude,double sunLongitudeNext,double moonLongitudeNext)
+    private static string[] AddTithiAndKaran(DateTime sunrise, double sunLongitude, double moonLongitude)
     {
-        string[] result = new string[4];
-        string tithiresult="", karan_first = "", karan_second="";
+        string[] result = new string[3];
+        string tithiresult = "", karan_first = "", karan_second = "";
 
         Dictionary<int, string> tithiDic = new Dictionary<int, string>()
         {
@@ -477,7 +417,7 @@ public class GeographicRepo : IGeographicRepo
             {27,"Krishna Paksha (Dark Fortnight) Dwadashi" },
             {28,"Krishna Paksha (Dark Fortnight) Trayodashi" },
             {29,"Krishna Paksha (Dark Fortnight) Chaturdashi" },
-            {30,"Krishna Paksha (Dark Fortnight) Amavasya" },               
+            {30,"Krishna Paksha (Dark Fortnight) Amavasya" },
         };
 
         Dictionary<int, string> karanFDic = new Dictionary<int, string>()
@@ -548,7 +488,6 @@ public class GeographicRepo : IGeographicRepo
             {30,"Nag" },
         };
 
-        // Tithi For Today
         double tithiFormula = (moonLongitude - sunLongitude);
 
         // If result in Negative => add 360
@@ -560,56 +499,87 @@ public class GeographicRepo : IGeographicRepo
         {
             tithiFormula = tithiFormula / 12;
         }
+        int tithi_index = Convert.ToInt32(Math.Ceiling(tithiFormula) + 1);
+        tithiresult = tithiDic[tithi_index + 1];
 
-        // Tithi For Next Day
-        double tithiFormulaNextDay = (moonLongitudeNext - sunLongitudeNext);
+        //double time = sunrise.TimeOfDay.TotalMinutes;
+        //double timeleftbeforesunrise = 1 - (tithiFormula - Math.Ceiling(tithiFormula));
+        //timeleftbeforesunrise = tithiFormula * timeleftbeforesunrise * 60;
+        //timeleftbeforesunrise = time - timeleftbeforesunrise;
+        //if (timeleftbeforesunrise < 0)
+        //{
+        //    karan_first = karanFDic[Convert.ToInt32(tithi_index)];
+        //}
+        //else
+        //{
+        //    karan_first = karanFDic[Convert.ToInt32(tithi_index)];
+        //}
 
-        // If result in Negative => add 360
-        if (tithiFormulaNextDay < 0)
-        {
-            tithiFormulaNextDay = (tithiFormulaNextDay + 360) / 12;
-        }
-        else
-        {
-            tithiFormulaNextDay = tithiFormulaNextDay / 12;
-        }
-
-
-        double tithi_index = Math.Ceiling(tithiFormula);
-
-        tithiresult = tithiDic[Convert.ToInt32(tithi_index)];
-
-        double dayInTithi = tithiFormulaNextDay - tithiFormula;
-        double hourInTithi = dayInTithi / 24;
-        double tithiEndByHours = (tithi_index - tithiFormula) / hourInTithi;
-
-        double diffInTimeByHours = (sunrise.TimeOfDay.TotalMinutes - 330) / 60; //converted 5:30 am into hours
-
-        double UpTo = (tithiEndByHours - diffInTimeByHours) / 1.8;
-
-        DateTime tithiUpTo = sunrise.AddHours(UpTo);
-
-
-        double time = sunrise.TimeOfDay.TotalMinutes;
-        double timeleftbeforesunrise = 1 - (tithiFormula - Math.Floor(tithiFormula));
-        timeleftbeforesunrise = tithiFormula * timeleftbeforesunrise * 60;
-        timeleftbeforesunrise= time - timeleftbeforesunrise;
-        if (timeleftbeforesunrise < 0)
-        {
-            karan_first = karanFDic[Convert.ToInt32(tithi_index)];
-        }
-        else
-        {
-            karan_first = karanFDic[Convert.ToInt32(tithi_index + 1)];
-        }
-        karan_second = karanSDic[Convert.ToInt32(tithi_index)];
+        karan_first = karanFDic[tithi_index];
+        karan_second = karanSDic[tithi_index];
 
         result[0] = karan_first;
         result[1] = karan_second;
         result[2] = tithiresult;
-        result[3] = tithiUpTo.ToString();
+        //result[3] = tithiUpTo.ToString();
 
-        return await Task.FromResult(result);
+        return result;
+        // Tithi For Next Day
+        //double tithiFormulaNextDay = (moonLongitudeNext - sunLongitudeNext);
+
+        // If result in Negative => add 360
+        //if (tithiFormulaNextDay < 0)
+        //{
+        //    tithiFormulaNextDay = (tithiFormulaNextDay + 360) / 12;
+        //}
+        //else
+        //{
+        //    tithiFormulaNextDay = tithiFormulaNextDay / 12;
+        //}
+
+
+        //double dayInTithi = tithiFormulaNextDay - tithiFormula;
+        //double hourInTithi = dayInTithi / 24;
+        //double tithiEndByHours = (tithi_index - tithiFormula) / hourInTithi;
+
+        //double diffInTimeByHours = (sunrise.TimeOfDay.TotalMinutes + 330) / 60; //converted 5:30 am into hours
+
+        //double UpTo = (tithiEndByHours - diffInTimeByHours);
+
+        //DateTime tithiUpTo = sunrise.AddHours(UpTo);
+
+
+    }
+
+    public static string getDateAndTimeOfGivenPlace(DateTime date, double time, double timezone)
+    {
+        try
+        {
+            double totaloffset = (timezone - 330) * 60 * (-1);
+            double birthtime = time;
+            birthtime = birthtime + totaloffset;
+
+            while (birthtime < 0)
+            {
+                birthtime = (24 * 3600) + birthtime;
+                date = date.AddDays(-1);
+            }
+            while (birthtime > (24 * 3600))
+            {
+                birthtime = birthtime - (24 * 3600);
+                date = date.AddDays(1);
+            }
+
+            string time_string = "" + Math.Truncate((birthtime / 3600)) + ":" + Math.Truncate((birthtime % 3600) / 60) + ":" + Math.Truncate((birthtime % 3600) % 60);
+
+            string timeDetails = time_string.Trim();
+
+            return timeDetails;
+        }
+        catch (Exception ex)
+        {
+            throw new InvalidOperationException(ex.StackTrace + " " + ex.Message);
+        }
     }
 
     #endregion

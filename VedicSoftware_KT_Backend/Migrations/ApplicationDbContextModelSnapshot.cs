@@ -119,96 +119,6 @@ namespace VedicSoftware_KT_Backend.Migrations
                     b.ToTable("AvakhadaChakra");
                 });
 
-            modelBuilder.Entity("VedicSoftware_KT_Backend.Geographic", b =>
-                {
-                    b.Property<Guid>("GeographicId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("Chaugadhiya")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("DayLenght")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Hora")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("IsDelete")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("Karan")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<double>("Latitude")
-                        .HasColumnType("float");
-
-                    b.Property<double>("Longitude")
-                        .HasColumnType("float");
-
-                    b.Property<string>("MoonDegree")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<double>("MoonLongitude")
-                        .HasColumnType("float");
-
-                    b.Property<string>("MoonSign")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("NightLenght")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Rahu_Kaal")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("SunDegree")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<double>("SunLongitude")
-                        .HasColumnType("float");
-
-                    b.Property<string>("SunSign")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("Sunrise")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("Sunset")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("SuriseOfNextDay")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("TimeZone")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Tithi")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("TithiEndTime")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Vara")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Yoga")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("YogaEndTime")
-                        .HasColumnType("datetime2");
-
-                    b.HasKey("GeographicId");
-
-                    b.ToTable("Geographics");
-                });
-
             modelBuilder.Entity("VedicSoftware_KT_Backend.Panchang", b =>
                 {
                     b.Property<string>("Date")
@@ -301,6 +211,33 @@ namespace VedicSoftware_KT_Backend.Migrations
                     b.HasKey("Date");
 
                     b.ToTable("Panchang");
+                });
+
+            modelBuilder.Entity("VedicSoftware_KT_Backend.PlantsAspects", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<double>("EndDegree")
+                        .HasColumnType("float");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ShortForm")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double>("StartDegree")
+                        .HasColumnType("float");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PlantsAspects");
                 });
 #pragma warning restore 612, 618
         }

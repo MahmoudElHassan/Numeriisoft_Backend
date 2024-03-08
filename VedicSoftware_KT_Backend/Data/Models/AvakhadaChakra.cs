@@ -8,7 +8,7 @@ public partial class AvakhadaChakra
     public string ConstellationNakshatra { get; set; }
     public string StartDegree { get; set; }
     public string EndDegree { get; set; }
-    public double? Pada { get; set; }
+    public double Pada { get; set; }
     public string NakshatraNameToBeDisplayed { get; set; }
     public string FirstAlphabetLetter { get; set; }
     public string GanaAsPerNakshatra { get; set; }

@@ -3,12 +3,24 @@
 public interface IPanchangRepo
 {
     Task<Panchang> GetById(string id);
+
     Task<List<double>> calSunDegree(DateTime timeZone, string date, string dateNext);
     Task<List<double>> calMoonDegree(DateTime timeZone, string date, string dateNext);
-    Task<double> GetDegreeMinSecInto_Sec(String position);
-    Task<double> GetDegreeMinSecInto_Min(String position);
-    Task<string> GetSec_IntoDegreeMinSec(double totalSecs);
-    Task<string> GetMin_IntoDegreeMinSec(double totalMin);
-    Task<double> GetSignDegreeMinSecInto_Deg(String position, double sign);
+    Task<List<double>> calMarsDegree(DateTime timeZone, string date, string dateNext);
+    Task<List<double>> calMercuryDegree(DateTime timeZone, string date, string dateNext);
+    Task<List<double>> calJupiterDegree(DateTime timeZone, string date, string dateNext);
+    Task<List<double>> calVenusDegree(DateTime timeZone, string date, string dateNext);
+    Task<List<double>> calSaturnDegree(DateTime timeZone, string date, string dateNext);
+    Task<List<double>> calRahuDegree(DateTime timeZone, string date, string dateNext);
+    Task<List<double>> calKetuDegree(DateTime timeZone, string date, string dateNext);
+    Task<List<double>> calUranusDegree(DateTime timeZone, string date, string dateNext);
+    Task<List<double>> calNeptuneDegree(DateTime timeZone, string date, string dateNext);
+    Task<List<double>> calPlutoDegree(DateTime timeZone, string date, string dateNext);
 
+    double GetDegreeMinSecInto_Sec(String position);
+    double GetDegreeMinSecInto_Min(String position);
+    string GetSec_IntoDegreeMinSec(double totalSecs);
+    string GetMin_IntoDegreeMinSec(double totalMin);
+    double GetSignDegreeMinSecInto_Deg(String position, double sign);
+    //Task<double> GetSignDegreeMinSecInto_Long(String position);
 }

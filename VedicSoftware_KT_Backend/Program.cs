@@ -15,27 +15,24 @@ var connectinString = builder.Configuration.GetConnectionString("DefaultConnecti
 builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(connectinString));
 #endregion
 
-#region AutoMapper
-builder.Services.AddAutoMapper(typeof(AutoMapperProfile).Assembly);
-#endregion
-
 #region Reposatories
 builder.Services.AddScoped<IGeographicRepo, GeographicRepo>();
 builder.Services.AddScoped<IPanchangRepo, PanchangRepo>();
+builder.Services.AddScoped<IPlantsAspectsRepo, PlantsAspectsRepo>();
 #endregion
 
 #region Allow Cors
-string allowPolicy = "AllowPolicy";
+//string allowPolicy = "AllowPolicy";
 
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy(allowPolicy, policy =>
-    {
-        policy.AllowAnyHeader()
-        .AllowAnyOrigin()
-        .AllowAnyMethod();
-    });
-});
+//builder.Services.AddCors(options =>
+//{
+//    options.AddPolicy(allowPolicy, policy =>
+//    {
+//        policy.AllowAnyHeader()
+//        .AllowAnyOrigin()
+//        .AllowAnyMethod();
+//    });
+//});
 #endregion
 
 var app = builder.Build();
