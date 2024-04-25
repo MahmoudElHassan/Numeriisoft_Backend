@@ -382,7 +382,7 @@ public class PanchangRepo : IPanchangRepo
             signTo = Convert.ToInt32(to.Substring(0, 2)) + 1;
             reqTimeFrom = from.Substring(3);
             reqTimeTo = to.Substring(3);
-            int temp = signFrom, temp1 = 0, diffInsign = 0;
+            int temp = signFrom, diffInsign = 0;
 
             //converting degree,min,secs into min;
             double dFrom = _panchang.GetDegreeMinSecInto_Sec(reqTimeFrom);

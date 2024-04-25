@@ -1,5 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Newtonsoft.Json;
 
 namespace VedicSoftware_KT_Backend;
 
@@ -10,40 +9,17 @@ public class ApplicationDbContext : DbContext
     }
 
 
-    //public virtual DbSet<Geographic> Geographics => Set<Geographic>();
     public virtual DbSet<Panchang> Panchang { get; set; }
     public virtual DbSet<AvakhadaChakra> AvakhadaChakra { get; set; }
-    //public virtual DbSet<SunAspects> SunAspects => Set<SunAspects>();
-    //public virtual DbSet<MoonAspects> MoonAspects => Set<MoonAspects>();
-    //public virtual DbSet<MarsAspects> MarsAspects => Set<MarsAspects>();
-    //public virtual DbSet<MercuryAspects> MercuryAspects => Set<MercuryAspects>();
-    //public virtual DbSet<JupiterAspects> JupiterAspects => Set<JupiterAspects>();
-    //public virtual DbSet<VenusAspects> VenusAspects => Set<VenusAspects>();
-    //public virtual DbSet<SaturnAspects> SaturnAspects => Set<SaturnAspects>();
-    //public virtual DbSet<RahuAspects> RahuAspects => Set<RahuAspects>();
-    //public virtual DbSet<KetuAspects> KetuAspects => Set<KetuAspects>();
-    //public virtual DbSet<UranusAspects> UranusAspects => Set<UranusAspects>();
-    //public virtual DbSet<NeptuneAspects> NeptuneAspects => Set<NeptuneAspects>();
-    //public virtual DbSet<PlutoAspects> PlutoAspects => Set<PlutoAspects>();
-    public virtual DbSet<PlantsAspects> PlantsAspects => Set<PlantsAspects>();
+    public virtual DbSet<PlantsAspects> PlantsAspects { get; set; }
+    public virtual DbSet<HinduMonths> HINDUMONTHS { get; set; }
+    public virtual DbSet<HinduSeason> HINDUSEASONS { get; set; }
+    public virtual DbSet<Chandrabala> CHANDRABALA { get; set; }
+    public virtual DbSet<Tarabala> TARABALA { get; set; }
 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        //modelBuilder.Entity<Geographic>(entity =>
-        //{
-        //    entity.Property(c => c.Chaugadhiya)
-        //        .HasConversion(z => JsonConvert.SerializeObject(z), z => JsonConvert.DeserializeObject<List<string>>(z));
-
-        //    entity.Property(h => h.Hora)
-        //        .HasConversion(z => JsonConvert.SerializeObject(z), z => JsonConvert.DeserializeObject<List<string>>(z));
-
-        //    entity.Property(r => r.Rahu_Kaal)
-        //        .HasConversion(z => JsonConvert.SerializeObject(z), z => JsonConvert.DeserializeObject<List<DateTime>>(z));
-
-        //    entity.Property(r => r.Karan)
-        //        .HasConversion(z => JsonConvert.SerializeObject(z), z => JsonConvert.DeserializeObject<List<string>>(z));
-        //});
 
         modelBuilder.Entity<Panchang>(entity =>
         {
@@ -168,25 +144,5 @@ public class ApplicationDbContext : DbContext
         });
 
     }
-
-    //public override int SaveChanges()
-    //{
-    //    foreach (var entry in ChangeTracker.Entries())
-    //    {
-    //        var entity = entry.Entity;
-
-    //        if (entry.State == EntityState.Deleted) //&& entity is ISoftDelete
-    //        {
-    //            entry.State = EntityState.Modified;
-    //            entity.GetType().GetProperty("IsDelete")?.SetValue(entity, true);
-    //        }
-    //        //else
-    //        //{
-    //        //    //entry.State = EntityState.Unchanged;
-    //        //    entity.GetType().GetProperty("IsDelete")?.SetValue(entity, false);
-    //        //}
-    //    }
-    //    return base.SaveChanges();
-    //}
 
 }

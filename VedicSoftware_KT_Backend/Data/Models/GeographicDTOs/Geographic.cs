@@ -1,6 +1,5 @@
-﻿using System;
+﻿
 using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace VedicSoftware_KT_Backend;
 
@@ -19,25 +18,42 @@ public class Geographic
     public DateTime SuriseOfNextDay { get; set; }
     public int DayLenght { get; set; } = 0;
     public int NightLenght { get; set; } = 0;
-    public string SunDegree { get; set; }
-    public string MoonDegree { get; set; }
+
+    // Sun
     public string SunSign { get; set; }
-    public string MoonSign { get; set; }
+    public string SunDegree { get; set; }
     public double SunLongitude { get; set; }
+    public string SunNakratsha { get; set; }
+
+    // Moon
+    public string MoonSign { get; set; }
+    public string MoonDegree { get; set; }
     public double MoonLongitude { get; set; }
+    public string MoonNakshatra { get; set; }
+
+    public string Panchak { get; set; }
     public string Vara { get; set; }
-    public string Nakshatra { get; set; }
+    public string Month { get; set; }
+    public string Ritu { get; set; }
+    [MaxLength(500)]
+    public string Chandrabala { get; set; }
+    [MaxLength(500)]
+    public string Tarabala { get; set; }
+    public string Vedic_Ayana { get; set; }
+
     public string Yoga { get; set; }
-    //public DateTime YogaEndTime { get; set; }
     public string Tithi { get; set; }
+    public string Muhurat_PurchasingVehicle { get; set; }
+
     public IEnumerable<string> Karan { get; set; }
-
-    //public DateTime TithiEndTime { get; set; }
-    public IEnumerable<string> Chaugadhiya { get; set; }
-    public IEnumerable<string> Hora { get; set; }
     public IEnumerable<DateTime> Rahu_Kaal { get; set; }
+    public IEnumerable<DateTime> Abhijeet_Muhurat { get; set; }
+    public IEnumerable<string> Chaugadhiya { get; set; }
+    public IEnumerable<string> ChaugadhiyaTime { get; set; }
+    public IEnumerable<string> Hora { get; set; }
+    public IEnumerable<string> HoraTime { get; set; }
 
-    #region Plants Aspects Tables
+    // Plants Aspects 
     public SunAspects SunAspects { get; set; }
     public MoonAspects MoonAspects { get; set; }
     public MarsAspects MarsAspects { get; set; }
@@ -50,5 +66,4 @@ public class Geographic
     public UranusAspects UranusAspects { get; set; }
     public NeptuneAspects NeptuneAspects { get; set; }
     public PlutoAspects PlutoAspects { get; set; }
-    #endregion
 }

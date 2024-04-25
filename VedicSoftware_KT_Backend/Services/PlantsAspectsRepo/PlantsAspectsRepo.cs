@@ -481,8 +481,7 @@ public class PlantsAspectsRepo : IPlantsAspectsRepo
 
         foreach (var dt in plantsAspects)
         {
-            if (dt.StartDegree < aspectDegree &&
-                aspectDegree <= dt.EndDegree)
+            if (dt.StartDegree <= aspectDegree && aspectDegree <= dt.EndDegree)
             {
                 result = dt.ShortForm + " - " + Math.Round(aspectDegree, 4);
                 break;

@@ -9,13 +9,18 @@ public class GeographicController : Controller
     #region Field
     private readonly IGeographicRepo _geographicRepo;
     private readonly IPanchangRepo _panchangRepo;
+    private readonly IPhoneNumberRepo _phoneNumberRepo;
     #endregion
 
     #region Ctor
-    public GeographicController(IGeographicRepo geographicRepo, IPanchangRepo panchangRepo)
+    public GeographicController(
+        IGeographicRepo geographicRepo,
+        IPanchangRepo panchangRepo,
+        IPhoneNumberRepo phoneNumberRepo)
     {
         _geographicRepo = geographicRepo;
         _panchangRepo = panchangRepo;
+        _phoneNumberRepo = phoneNumberRepo;
     }
     #endregion
 
@@ -50,14 +55,24 @@ public class GeographicController : Controller
         try
         {
             return _geographicRepo.Add(geographic).Result;
-
-            //var readGeographicDto = _geographicRepo.Add(geographic).Result;
-
-            //return CreatedAtAction("GetGeographicById", new { id = readGeographicDto.GeographicId }, readGeographicDto);
         }
         catch (Exception ex)
         {
-            return BadRequest(ex.Message + " " + ex.StackTrace);
+            return BadRequest(ex.Message + " " + ex.StackTrace + " " + ex.Source);
+        }
+
+    }
+
+    [HttpPost("PhoneNumber")]
+    public ActionResult<PhoneNumber> PhoneNumber(string phoneNumber)
+    {
+        try
+        {
+            return _phoneNumberRepo.AddPhoneNumber(phoneNumber).Result;
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(ex.Message + " " + ex.StackTrace + " " + ex.Source);
         }
 
     }

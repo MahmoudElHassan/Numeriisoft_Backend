@@ -33,7 +33,6 @@ public class GeographicUnitTest
 
         geographic.Should().NotBeNull();
         geographic.Equals(new Geographic());
-        dataMapping.TimeZone.CompareTo(addGeographicDTO.TimeZone);
         dataMapping.Vara.Should().ToString();
         dataMapping.Rahu_Kaal.Should().NotContainNulls();
     }

@@ -28,88 +28,74 @@ namespace VedicSoftware_KT_Backend.Migrations
                         .HasColumnType("float");
 
                     b.Property<string>("ConstellationNakshatra")
-                        .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)")
                         .HasColumnName("Constellation/Nakshatra");
 
                     b.Property<string>("ElementsTatvaNakshatra")
-                        .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)")
                         .HasColumnName("Elements (Tatva) nakshatra");
 
                     b.Property<string>("ElementsTatvaZodiac")
-                        .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)")
                         .HasColumnName("Elements(Tatva) Zodiac");
 
                     b.Property<string>("EndDegree")
-                        .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)")
                         .HasColumnName("End Degree");
 
                     b.Property<string>("FirstAlphabetLetter")
-                        .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)")
                         .HasColumnName("First Alphabet letter");
 
                     b.Property<string>("GanaAsPerNakshatra")
-                        .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)")
                         .HasColumnName("Gana (as per Nakshatra)");
 
                     b.Property<string>("LifeAim")
-                        .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)")
                         .HasColumnName("Life Aim");
 
                     b.Property<string>("NadiNakshatra")
-                        .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)")
                         .HasColumnName("Nadi (Nakshatra)");
 
                     b.Property<string>("NakshatraNameToBeDisplayed")
-                        .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)")
                         .HasColumnName("Nakshatra Name to be displayed");
 
-                    b.Property<double?>("Pada")
+                    b.Property<double>("Pada")
                         .HasColumnType("float");
 
                     b.Property<string>("StartDegree")
-                        .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)")
                         .HasColumnName("Start degree");
 
                     b.Property<string>("VarnaAsPerZodiac")
-                        .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)")
                         .HasColumnName("Varna(as per zodiac)");
 
                     b.Property<string>("VasyaZodiacSign")
-                        .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)")
                         .HasColumnName("Vasya(Zodiac sign)");
 
                     b.Property<string>("YoniNakshatra")
-                        .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)")
                         .HasColumnName("Yoni (Nakshatra)");
 
                     b.Property<string>("ZodiacSign")
-                        .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)")
                         .HasColumnName("Zodiac Sign");
@@ -117,6 +103,72 @@ namespace VedicSoftware_KT_Backend.Migrations
                     b.HasKey("Sno");
 
                     b.ToTable("AvakhadaChakra");
+                });
+
+            modelBuilder.Entity("VedicSoftware_KT_Backend.CHANDRABALA", b =>
+                {
+                    b.Property<string>("ChandrabalaSign")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("MoonZodiacSign")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int>("ZodiacNum")
+                        .HasColumnType("int");
+
+                    b.ToTable("CHANDRABALA");
+                });
+
+            modelBuilder.Entity("VedicSoftware_KT_Backend.Data.TARABALA", b =>
+                {
+                    b.Property<string>("MoonNakshatra")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int>("NakshatraNum")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TarabalaNakshatra")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.ToTable("TARABALA");
+                });
+
+            modelBuilder.Entity("VedicSoftware_KT_Backend.HINDUMONTHS", b =>
+                {
+                    b.Property<DateOnly>("EndDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("HinduMonth")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("YEAR")
+                        .HasColumnType("int");
+
+                    b.ToTable("HINDUMONTHS");
+                });
+
+            modelBuilder.Entity("VedicSoftware_KT_Backend.HINDUSEASONS", b =>
+                {
+                    b.Property<DateOnly>("EndDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("HinduSeasons")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("YEAR")
+                        .HasColumnType("int");
+
+                    b.ToTable("HINDUSEASONS");
                 });
 
             modelBuilder.Entity("VedicSoftware_KT_Backend.Panchang", b =>
@@ -225,11 +277,9 @@ namespace VedicSoftware_KT_Backend.Migrations
                         .HasColumnType("float");
 
                     b.Property<string>("Name")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ShortForm")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<double>("StartDegree")

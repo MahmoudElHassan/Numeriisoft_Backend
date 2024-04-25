@@ -19,6 +19,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlSer
 builder.Services.AddScoped<IGeographicRepo, GeographicRepo>();
 builder.Services.AddScoped<IPanchangRepo, PanchangRepo>();
 builder.Services.AddScoped<IPlantsAspectsRepo, PlantsAspectsRepo>();
+builder.Services.AddScoped<IPhoneNumberRepo, PhoneNumberRepo>();
 #endregion
 
 #region Allow Cors
