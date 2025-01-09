@@ -10,8 +10,8 @@ public class Geographic
     public double Latitude { get; set; }
     public double Longitude { get; set; }
     public int Timezone { get; set; }
-    public string DateLightSaving { get; set; }
     public string Place { get; set; }
+    public string DateLightSaving { get; set; }
 
     public DateTime Sunrise { get; set; }
     public DateTime Sunset { get; set; }
@@ -43,7 +43,6 @@ public class Geographic
 
     public string Yoga { get; set; }
     public string Tithi { get; set; }
-    public string Muhurat_PurchasingVehicle { get; set; }
 
     public IEnumerable<string> Karan { get; set; }
     public IEnumerable<DateTime> Rahu_Kaal { get; set; }
@@ -52,6 +51,8 @@ public class Geographic
     public IEnumerable<string> ChaugadhiyaTime { get; set; }
     public IEnumerable<string> Hora { get; set; }
     public IEnumerable<string> HoraTime { get; set; }
+
+    public MuhuratDTO Muhurat { get; set; }
 
     // Plants Aspects 
     public SunAspects SunAspects { get; set; }
@@ -66,4 +67,5 @@ public class Geographic
     public UranusAspects UranusAspects { get; set; }
     public NeptuneAspects NeptuneAspects { get; set; }
     public PlutoAspects PlutoAspects { get; set; }
+
 }

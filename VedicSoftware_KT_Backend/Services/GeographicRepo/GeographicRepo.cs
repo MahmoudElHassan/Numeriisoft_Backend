@@ -12,15 +12,17 @@ public class GeographicRepo : IGeographicRepo
     private readonly ApplicationDbContext _context;
     private readonly IPanchangRepo _panchangRepo;
     private readonly IPlantsAspectsRepo _plants;
+    private readonly IMuhuratRepo _muhuratRepo;
     #endregion
 
     #region Ctor
     public GeographicRepo(ApplicationDbContext context, IPanchangRepo panchangRepo,
-        IPlantsAspectsRepo plants)
+        IPlantsAspectsRepo plants, IMuhuratRepo muhuratRepo)
     {
         _context = context;
         _panchangRepo = panchangRepo;
         _plants = plants;
+        _muhuratRepo = muhuratRepo;
     }
     #endregion
 
@@ -98,12 +100,13 @@ public class GeographicRepo : IGeographicRepo
         dbModel.Vedic_Ayana = AddVedic_Ayana(Sun[1]);
         #endregion
 
-        #region Chaugadhiya, Hora & Rahu Kaal 
+        #region Chaugadhiya, Hora , Rahu Kaal & Abhijeet Muhurat
         dbModel.Chaugadhiya = AddChaugadhiya(dbModel.Sunrise.ToUniversalTime());
         dbModel.ChaugadhiyaTime = AddChaugadhiyaTime(dbModel.Sunrise, dbModel.Sunset, dbModel.DayLenght, dbModel.NightLenght);
         dbModel.Hora = AddHora(geographic.DateTime.ToUniversalTime());
         dbModel.HoraTime = AddHoraTime(dbModel.Sunrise, dbModel.Sunset, dbModel.DayLenght, dbModel.NightLenght);
         dbModel.Rahu_Kaal = AddRahu_Kaal(dbModel.Sunrise.ToUniversalTime(), dbModel.Sunset.ToUniversalTime());
+        dbModel.Abhijeet_Muhurat = AddAbhijeet_Muhurat(dbModel.Sunrise, sunriseInSec, sunsetInSec);
         #endregion      
 
         #region Yoga, Tithi & Karan
@@ -114,10 +117,8 @@ public class GeographicRepo : IGeographicRepo
         dbModel.Tithi = TithiAndKaranList[2];
         #endregion
 
-        #region Abhijeet Muhurat & Muhurat Purchasing Vehicle
-        dbModel.Abhijeet_Muhurat = AddAbhijeet_Muhurat(dbModel.Sunrise, sunriseInSec, sunsetInSec);
-        dbModel.Muhurat_PurchasingVehicle = AddMuhurat_PurchasingVehicle(TithiAndKaranList[3],TithiAndKaranList[2],moonNakshatra[1]);
-
+        #region Muhurat Properties
+        dbModel.Muhurat = _muhuratRepo.GetMuhurat(moonNakshatra[1], TithiAndKaranList[3], dbModel.Vara, dbModel.Yoga, TithiAndKaranList[0], TithiAndKaranList[1]);
         #endregion
 
         #region Plants Aspects
@@ -221,7 +222,7 @@ public class GeographicRepo : IGeographicRepo
             {
                 chaugadhiya[i] = sunset.ToLongTimeString() + " to " + endTime.ToLongTimeString();
             }
-            else if (today < endTime.Day)
+            else if (today != endTime.Day)
             {
                 chaugadhiya[i] = sunset.ToLongTimeString() + " to " + endTime.ToLongTimeString() +
                     " at day: " + endTime.ToShortDateString();
@@ -286,7 +287,7 @@ public class GeographicRepo : IGeographicRepo
             {
                 hora[i] = sunset.ToLongTimeString() + " to " + endTime.ToLongTimeString();
             }
-            else if (today < endTime.Day)
+            else if (today != endTime.Day)
             {
                 hora[i] = sunset.ToLongTimeString() + " to " + endTime.ToLongTimeString() +
                     " at day: " + endTime.ToShortDateString();
@@ -558,47 +559,6 @@ public class GeographicRepo : IGeographicRepo
         result[3] = tithiIndex.ToString();
 
         return result;
-
-        //double time = sunrise.TimeOfDay.TotalMinutes;
-        //double timeleftbeforesunrise = 1 - (tithiFormula - Math.Ceiling(tithiFormula));
-        //timeleftbeforesunrise = tithiFormula * timeleftbeforesunrise * 60;
-        //timeleftbeforesunrise = time - timeleftbeforesunrise;
-
-        //if (timeleftbeforesunrise < 0)
-        //{
-        //    karan_first = karanFDic[Convert.ToInt32(tithi_index + 1)];
-        //}
-        //else
-        //{
-        //    karan_first = karanFDic[Convert.ToInt32(tithi_index)];
-        //}
-
-
-        // Tithi For Next Day
-        //double tithiFormulaNextDay = (moonLongitudeNext - sunLongitudeNext);
-
-        // If result in Negative => add 360
-        //if (tithiFormulaNextDay < 0)
-        //{
-        //    tithiFormulaNextDay = (tithiFormulaNextDay + 360) / 12;
-        //}
-        //else
-        //{
-        //    tithiFormulaNextDay = tithiFormulaNextDay / 12;
-        //}
-
-
-        //double dayInTithi = tithiFormulaNextDay - tithiFormula;
-        //double hourInTithi = dayInTithi / 24;
-        //double tithiEndByHours = (tithi_index - tithiFormula) / hourInTithi;
-
-        //double diffInTimeByHours = (sunrise.TimeOfDay.TotalMinutes + 330) / 60; //converted 5:30 am into hours
-
-        //double UpTo = (tithiEndByHours - diffInTimeByHours);
-
-        //DateTime tithiUpTo = sunrise.AddHours(UpTo);
-
-
     }
 
     private static DateTime[] AddAbhijeet_Muhurat(DateTime sunrise, double sunriseInSec, double sunsetInSec)
@@ -617,7 +577,7 @@ public class GeographicRepo : IGeographicRepo
     private string AddPanchak(string moonNakshatra)
     {
         string panchak = "";
-        string[] nakshatra = { "Dhanishtha", "Sata Bhishaj", "P Bhadrapada", "U Bhadrapada", "Revati"};
+        string[] nakshatra = { "Dhanishtha", "Sata Bhishaj", "P Bhadrapada", "U Bhadrapada", "Revati" };
 
         if (nakshatra.Contains(moonNakshatra))
             panchak = "YES";
@@ -689,33 +649,5 @@ public class GeographicRepo : IGeographicRepo
         return vedicAyana;
     }
 
-    private static string AddMuhurat_PurchasingVehicle(string tithiIndex,string tithi,string moonNakshatra)
-    {
-        string result = "";
-
-        string[] tithiMatch = {"1" ,"3" ,"5" ,"6" ,"8" ,"10" ,"11" ,"13" ,"15" };
-        string[] nakshatraMatch = { "Ashwini", "Rohini", "Punarvasu", "Pushya", "Hasta", 
-           "Chitra", "Swati", "Vishakha", "Anuradha", "Shravana", "Dhanishtha", "Revati",
-           "Mrigasira", "Mrigasira", "Jyeshtha"};
-
-        if (tithiMatch.Contains(tithiIndex) && nakshatraMatch.Contains(moonNakshatra))
-        {
-            result = "Ascendant of 2,3,6,7,9,12 rashis.";
-        }
-        else if (!tithiMatch.Contains(tithiIndex) && nakshatraMatch.Contains(moonNakshatra))
-        {
-            result = "Tithi is " + tithi + " not match.";
-        }
-        else if (tithiMatch.Contains(tithiIndex) && !nakshatraMatch.Contains(moonNakshatra))
-        {
-            result = "Moon Nakshatra is " + moonNakshatra + " not match.";
-        }
-        else
-        {
-            result = "Tithi is " + tithi + ", and Moon Nakshatra is " + moonNakshatra + ", both not match.";
-        }
-
-        return result;
-    }
     #endregion
 }

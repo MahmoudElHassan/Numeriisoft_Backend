@@ -20,6 +20,9 @@ builder.Services.AddScoped<IGeographicRepo, GeographicRepo>();
 builder.Services.AddScoped<IPanchangRepo, PanchangRepo>();
 builder.Services.AddScoped<IPlantsAspectsRepo, PlantsAspectsRepo>();
 builder.Services.AddScoped<IPhoneNumberRepo, PhoneNumberRepo>();
+builder.Services.AddScoped<IVastuRepo, VastuRepo>();
+builder.Services.AddScoped<IMuhuratRepo, MuhuratRepo>();
+builder.Services.AddScoped<IHealthAnalysisRepo, HealthAnalysisRepo>();
 #endregion
 
 #region Allow Cors

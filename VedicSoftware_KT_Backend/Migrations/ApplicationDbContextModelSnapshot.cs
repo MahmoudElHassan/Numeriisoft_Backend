@@ -105,7 +105,7 @@ namespace VedicSoftware_KT_Backend.Migrations
                     b.ToTable("AvakhadaChakra");
                 });
 
-            modelBuilder.Entity("VedicSoftware_KT_Backend.CHANDRABALA", b =>
+            modelBuilder.Entity("VedicSoftware_KT_Backend.Chandrabala", b =>
                 {
                     b.Property<string>("ChandrabalaSign")
                         .HasMaxLength(500)
@@ -121,23 +121,44 @@ namespace VedicSoftware_KT_Backend.Migrations
                     b.ToTable("CHANDRABALA");
                 });
 
-            modelBuilder.Entity("VedicSoftware_KT_Backend.Data.TARABALA", b =>
+            modelBuilder.Entity("VedicSoftware_KT_Backend.DAILYREPORT", b =>
                 {
-                    b.Property<string>("MoonNakshatra")
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
+                    b.Property<string>("ContentID")
+                        .HasColumnType("nvarchar(450)");
 
-                    b.Property<int>("NakshatraNum")
+                    b.Property<string>("Category")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("DetailsID")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Footer")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Header")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ReportType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
-                    b.Property<string>("TarabalaNakshatra")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                    b.Property<string>("Title")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.ToTable("TARABALA");
+                    b.HasKey("ContentID");
+
+                    b.ToTable("DAILYREPORT_ENG");
                 });
 
-            modelBuilder.Entity("VedicSoftware_KT_Backend.HINDUMONTHS", b =>
+            modelBuilder.Entity("VedicSoftware_KT_Backend.HinduMonths", b =>
                 {
                     b.Property<DateOnly>("EndDate")
                         .HasColumnType("date");
@@ -154,7 +175,7 @@ namespace VedicSoftware_KT_Backend.Migrations
                     b.ToTable("HINDUMONTHS");
                 });
 
-            modelBuilder.Entity("VedicSoftware_KT_Backend.HINDUSEASONS", b =>
+            modelBuilder.Entity("VedicSoftware_KT_Backend.HinduSeason", b =>
                 {
                     b.Property<DateOnly>("EndDate")
                         .HasColumnType("date");
@@ -169,6 +190,95 @@ namespace VedicSoftware_KT_Backend.Migrations
                         .HasColumnType("int");
 
                     b.ToTable("HINDUSEASONS");
+                });
+
+            modelBuilder.Entity("VedicSoftware_KT_Backend.MobileTwoDigits", b =>
+                {
+                    b.Property<string>("Impact")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Number")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Results")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.ToTable("MobileTwoDigits");
+                });
+
+            modelBuilder.Entity("VedicSoftware_KT_Backend.Muhurat", b =>
+                {
+                    b.Property<string>("Comments1")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Comments2")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EventsName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HinduMonth")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Karana")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MoonNakshatra")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Specialcriteria")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Sunzodiacsign")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Tithi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Vaara")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Yoga")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.ToTable("MUHURAT");
+                });
+
+            modelBuilder.Entity("VedicSoftware_KT_Backend.NumberDescriptions", b =>
+                {
+                    b.Property<string>("ContentID")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Category")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("DetailsID")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Footer")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Header")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ReportType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("ContentID");
+
+                    b.ToTable("NumberDescriptions_ENG");
                 });
 
             modelBuilder.Entity("VedicSoftware_KT_Backend.Panchang", b =>
@@ -288,6 +398,45 @@ namespace VedicSoftware_KT_Backend.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("PlantsAspects");
+                });
+
+            modelBuilder.Entity("VedicSoftware_KT_Backend.Tarabala", b =>
+                {
+                    b.Property<string>("MoonNakshatra")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int>("NakshatraNum")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TarabalaNakshatra")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.ToTable("TARABALA");
+                });
+
+            modelBuilder.Entity("VedicSoftware_KT_Backend.VastuInteriors", b =>
+                {
+                    b.Property<string>("Category")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Directions")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HouseholdEntity")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Impact")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Remedies")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Results")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.ToTable("VastuInteriors");
                 });
 #pragma warning restore 612, 618
         }

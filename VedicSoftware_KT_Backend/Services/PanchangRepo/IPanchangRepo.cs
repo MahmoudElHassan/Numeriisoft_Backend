@@ -2,7 +2,7 @@
 
 public interface IPanchangRepo
 {
-    Task<Panchang> GetById(string id);
+    Task<PanchangDTO> GetById(string id);
 
     Task<List<double>> calSunDegree(DateTime timeZone, string date, string dateNext);
     Task<List<double>> calMoonDegree(DateTime timeZone, string date, string dateNext);

@@ -20,19 +20,49 @@ public class PanchangRepo : IPanchangRepo
     #endregion
 
     #region Public Methods
-    public async Task<Panchang> GetById(string id)
+    public async Task<PanchangDTO> GetById(string date)
     {
-        string date = id;
+        try
+        {
+            PanchangDTO panchangDTO = new PanchangDTO();
 
-        if (id.Contains("%2F") is true)
-            date = id.Replace("%2F", "/");
+            //string date = id;
 
-        var dbPanchang = _context.Set<Panchang>().Where(d => d.Date.Contains(date)).FirstOrDefault();
+            //if (id.Contains("%2F") is true)
+            //    date = id.Replace("%2F", "/");
 
-        if (dbPanchang is null)
-            return null;
+            var dbPanchang = _context.Set<Panchang>().Where(d => d.Date == date).FirstOrDefault();
 
-        return await Task.FromResult(dbPanchang);
+            if (dbPanchang is null)
+                return null;
+
+            panchangDTO.date = dbPanchang.Date;
+            panchangDTO.sun = dbPanchang.Sun;
+            panchangDTO.moon = dbPanchang.Moon;
+            panchangDTO.mars = dbPanchang.Mars;
+            panchangDTO.marsDirection = dbPanchang.MarsDirection;
+            panchangDTO.mercury = dbPanchang.Mercury;
+            panchangDTO.mercDirection = dbPanchang.MercDirection;
+            panchangDTO.jupiter = dbPanchang.Jupiter;
+            panchangDTO.jupiterDirection = dbPanchang.JupiterDirection;
+            panchangDTO.venus = dbPanchang.Venus;
+            panchangDTO.venusDirection = dbPanchang.VenusDirection;
+            panchangDTO.saturn = dbPanchang.Saturn;
+            panchangDTO.saturnDirection = dbPanchang.SaturnDirection;
+            panchangDTO.rahu = dbPanchang.Rahu;
+            panchangDTO.rahuDirection = dbPanchang.RahuDirection;
+            panchangDTO.ketu = dbPanchang.Ketu;
+            panchangDTO.ketuDirection = dbPanchang.KetuDirection;
+            panchangDTO.uranus = dbPanchang.Uranus;
+            panchangDTO.neptune = dbPanchang.Neptune;
+            panchangDTO.pluto = dbPanchang.Pluto;
+
+            return await Task.FromResult(panchangDTO);
+        }
+        catch (Exception ex)
+        {
+            throw new NotImplementedException(ex.Message + " " + ex.StackTrace + " " + ex.Source);
+        }
     }
 
     #region Plants Degrees

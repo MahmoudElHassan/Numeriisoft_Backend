@@ -16,11 +16,15 @@ public class ApplicationDbContext : DbContext
     public virtual DbSet<HinduSeason> HINDUSEASONS { get; set; }
     public virtual DbSet<Chandrabala> CHANDRABALA { get; set; }
     public virtual DbSet<Tarabala> TARABALA { get; set; }
+    public virtual DbSet<VastuInteriors> VastuInteriors { get; set; }
+    public virtual DbSet<Muhurat> MUHURAT { get; set; }
+    public virtual DbSet<MobileTwoDigits> MobileTwoDigits { get; set; }
+    public virtual DbSet<DAILYREPORT> DAILYREPORT_ENG { get; set; }
+    public virtual DbSet<NumberDescriptions> NumberDescriptions_ENG { get; set; }
 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-
         modelBuilder.Entity<Panchang>(entity =>
         {
             entity.HasKey(e => e.Date);
@@ -142,7 +146,6 @@ public class ApplicationDbContext : DbContext
                 .HasColumnName("Zodiac Sign")
                 .HasMaxLength(255);
         });
-
     }
 
 }
