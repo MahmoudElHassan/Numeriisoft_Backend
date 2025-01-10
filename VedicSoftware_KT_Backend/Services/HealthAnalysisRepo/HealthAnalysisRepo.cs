@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http.HttpResults;
+using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 
 namespace VedicSoftware_KT_Backend;
@@ -27,7 +29,7 @@ public class HealthAnalysisRepo : IHealthAnalysisRepo
 
             #region Requirment 1
             // Variables
-            DateTime datetime = healthAnalysis.birthDate;
+            DateTime datetime = healthAnalysis.lifePath_Date;
             string total = "", str = "";
             int sum = 0, mainSum = 0;
             List<string> finalList = new() { "", "", "", "", "", "", "", "", "", };
@@ -36,7 +38,7 @@ public class HealthAnalysisRepo : IHealthAnalysisRepo
             List<int> result = new();
             StringBuilder builder = new StringBuilder();
 
-            string dateTimeString = datetime.Day.ToString() + datetime.Month.ToString() + datetime.Year.ToString();
+            string dateTimeString = healthAnalysis.birth_Date.Day.ToString() + datetime.Day.ToString() + datetime.Month.ToString() + datetime.Year.ToString();
 
             int[] dateArray = dateTimeString
             .Where(char.IsDigit)
@@ -58,7 +60,7 @@ public class HealthAnalysisRepo : IHealthAnalysisRepo
                 mainSum = sum;
                 builder = BuilderCycle(sum.ToString());
                 numberArray2 = new(builder.ToString().Split(","));
-                if (sum > 10)
+                if (sum >= 10)
                 {
                     for (int j = 0; j < numberArray2.Count; j++)
                     {
@@ -81,7 +83,7 @@ public class HealthAnalysisRepo : IHealthAnalysisRepo
 
             foreach (var x in q)
             {
-                if (x.Value != "")
+                if (x.Value != "" && x.Value != "0")
                 {
                     for (int i = 0; i < x.Count; i++)
                     {
@@ -103,7 +105,10 @@ public class HealthAnalysisRepo : IHealthAnalysisRepo
             }
 
             dbModel.requirement_one = result;
+            dbModel.birthAndLifeBath_Number = healthAnalysis.birth_Date.Day.ToString() + sum.ToString();
 
+            string birthDateAndLifeBathId = "BDNLPN" + dbModel.birthAndLifeBath_Number;
+            dbModel.birthAndLifeBath_Content = GetNumberDescriptionsFromDB(birthDateAndLifeBathId);
             #endregion
 
 
@@ -128,64 +133,94 @@ public class HealthAnalysisRepo : IHealthAnalysisRepo
                 lastReq2 = ValueOfReqTwo(healthAnalysis.lastName.ToLower());
 
             sumReq2 = firstReq2 + middleReq2 + lastReq2;
+            string healthId = "HNUM" + LessThan_22(sumReq2).ToString();
 
-            dbModel.Health_Number = LessThan_22(sumReq2);
+            dbModel.Health_Description = GetNumberDescriptionsFromDB(healthId);
             #endregion
 
 
             #region Requirment 3 => Pythagorean
             string letters = healthAnalysis.firstName + healthAnalysis.middleName + healthAnalysis.lastName;
             char[] charsArray = letters.ToLower().ToCharArray();
-            dbModel.Pythagorean = ValueOfReqThree(charsArray);
+            string pythagoreanID = "HHIDN" + ValueOfReqThree(charsArray).ToString();
+            dbModel.Pythagorean = GetNumberDescriptionsFromDB(pythagoreanID);
             #endregion
 
 
-            #region Requirment 4 => 
-            if (healthAnalysis.updateDate < healthAnalysis.birthDate)
-            {
+            #region Requirment 4 => Bith Date & Life Path Date
+            if (healthAnalysis.lifePath_Date < healthAnalysis.birth_Date)
                 throw new ArgumentException("Update date cannot be before birth date.");
-            }
 
-            string bDate = healthAnalysis.birthDate.Day.ToString();
-            string bMonth = healthAnalysis.birthDate.Month.ToString();
-            string uYear = healthAnalysis.updateDate.Year.ToString();
-            string uMonth = healthAnalysis.updateDate.Month.ToString();
-            string uDate = healthAnalysis.updateDate.Day.ToString();
+            string bDay = healthAnalysis.birth_Date.Day.ToString();
+            string bMonth = healthAnalysis.birth_Date.Month.ToString();
+            string uYear = healthAnalysis.lifePath_Date.Year.ToString();
+            string uMonth = healthAnalysis.lifePath_Date.Month.ToString();
+            string uDay = healthAnalysis.lifePath_Date.Day.ToString();
 
             // Pad with leading zeros if necessary
-            bDate = bDate.Length < 2 ? "0" + bDate : bDate;
+            bDay = bDay.Length < 2 ? "0" + bDay : bDay;
             bMonth = bMonth.Length < 2 ? "0" + bMonth : bMonth;
             uMonth = uMonth.Length < 2 ? "0" + uMonth : uMonth;
-            uDate = uDate.Length < 2 ? "0" + uDate : uDate;
+            uDay = uDay.Length < 2 ? "0" + uDay : uDay;
 
-            int tot = CalculateSum(bDate) + CalculateSum(bMonth) + CalculateSum(uYear);
+            int tot = CalculateSum(bDay) + CalculateSum(bMonth) + CalculateSum(uYear);
             int tot1 = ReduceToSingleDigit(tot);
             int tot2 = ReduceToSingleDigit(tot1);
 
             int pMon1 = tot2 + CalculateSum(uMonth);
             int pMon2 = ReduceToSingleDigit(pMon1);
 
-            int pDate1 = pMon2 + CalculateSum(uDate);
-            int pDate2 = ReduceToSingleDigit(pDate1);
-            int pDate3 = ReduceToSingleDigit(pDate2);
+            int pDay1 = pMon2 + CalculateSum(bDay);
+            int pDay2 = ReduceToSingleDigit(pDay1);
+            int pDay3 = ReduceToSingleDigit(pDay2);
 
             // Implement the values to get the data from DB
             int PersonalYearNumber = tot2;
             int PersonalMonthNumber = pMon2;
-            int PersonalDateNumber = pDate3;
-            string PerYearContentId = GetContentId(tot2, "PYN");
+            int PersonalDayNumber = pDay3;
+            string PerYearContentId = GetContentId(tot2, "PYN0");
             string PerMonContentId = GetContentId(pMon2, "PM0");
-            string PerDayContentId = GetContentId(pDate3, "PD0");
-            string TDLIContentId = GetContentId(pDate3, "TDLI0");
-            string TDLAContentId = GetContentId(pDate3, "TDLA0");
+            string PerDayContentId = GetContentId(pDay3, "PD0");
+            string TDLIContentId = GetContentId(pDay3, "TDLI0");
+            string TDLAContentId = GetContentId(pDay3, "TDLA0");
 
+
+            dbModel.PersonalDayNumber = PersonalDayNumber;
+            dbModel.PersonalMonthNumber = PersonalMonthNumber;
+            dbModel.PersonalYearNumber = PersonalYearNumber;
+            dbModel.PerDayContentId = GetDailyReportFromDB(PerDayContentId);
+            dbModel.PerMonContentId = GetDailyReportFromDB(PerMonContentId);
+            dbModel.PerYearContentId = GetDailyReportFromDB(PerYearContentId);
+            dbModel.TDLIContentId = GetDailyReportFromDB(TDLIContentId);
+            dbModel.TDLAContentId = GetDailyReportFromDB(TDLAContentId);
 
             #endregion
 
 
-            #region Requirment 5 => 
+            #region Requirment 5 & 6
+
+            // Requirment 5
+            List<Content> resultArray = new();
+            List<char> charArray = GetUniqueChars(healthAnalysis.firstName, healthAnalysis.middleName, healthAnalysis.lastName);
+            
+            foreach (var ch in charArray)
+            {
+                string contentId = "ALPH" + ch.ToString().ToUpper();
+                resultArray.Add(GetNumberDescriptionsFromDB(contentId));
+            }
+
+            dbModel.requirement_five = resultArray;
+
+            // Requirment 6
+            dbModel.Requirment_Six = new()
+            {
+                FirstLetter = healthAnalysis.firstName[0],
+                LastLetter = healthAnalysis.firstName[healthAnalysis.firstName.Length - 1],
+                VowelLetter = FindFirstRepeatedVowel(healthAnalysis.firstName)
+            };
 
             #endregion
+
 
             return await Task.FromResult(dbModel);
         }
@@ -228,6 +263,7 @@ public class HealthAnalysisRepo : IHealthAnalysisRepo
 
         return sum;
     }
+
 
 
     List<string> ListOfReqTwo(string name)
@@ -365,6 +401,7 @@ public class HealthAnalysisRepo : IHealthAnalysisRepo
     }
 
 
+
     int ValueOfReqThree(char[] array)
     {
         try
@@ -427,6 +464,7 @@ public class HealthAnalysisRepo : IHealthAnalysisRepo
     }
 
 
+
     int CalculateSum(string numberStr)
     {
         int sum = 0;
@@ -454,6 +492,65 @@ public class HealthAnalysisRepo : IHealthAnalysisRepo
         return value >= 1 && value <= 9 ? prefix + value : "";
     }
 
+    Content GetDailyReportFromDB(string contentId)
+    {
+        var content = _context.Set<DAILYREPORT>().Where(c => c.ContentID.Contains(contentId)).First();
+
+        Content result = new()
+        {
+            Description = content.Description,
+            Title = content.Title,
+        };
+
+        return result;
+    }
+    Content GetNumberDescriptionsFromDB(string contentId)
+    {
+        var content = _context.Set<NumberDescriptions>().Where(c => c.ContentID.Contains(contentId)).First();
+
+        Content result = new()
+        {
+            Description = content.Description,
+            Title = content.Title,
+        };
+
+        return result;
+    }
+
+
+    static List<char> GetUniqueChars(string firstName, string middleName, string lastName)
+    {
+        string combined = firstName + middleName + lastName;
+        List<char> uniqueChars = new List<char>();
+
+        foreach (char c in combined)
+        {
+            if (!uniqueChars.Contains(c))
+            {
+                uniqueChars.Add(c);
+            }
+        }
+
+        return uniqueChars;
+    }
+
+    static char? FindFirstRepeatedVowel(string input)
+    {
+        if (string.IsNullOrEmpty(input))
+            return null;
+
+        string vowels = "aeiouAEIOU";
+
+        foreach (char c in input)
+        {
+            if (vowels.Contains(c))
+            {
+                return c; // Found the first vowel!
+            }
+        }
+
+        return null;
+    }
 
     #endregion
 
