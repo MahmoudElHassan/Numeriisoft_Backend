@@ -68,4 +68,8 @@ public class Geographic
     public NeptuneAspects NeptuneAspects { get; set; }
     public PlutoAspects PlutoAspects { get; set; }
 
+
+    public TaraChakra TaraChakra { get; set; }
+    public GhatakData GhatakData { get; set; }
+
 }

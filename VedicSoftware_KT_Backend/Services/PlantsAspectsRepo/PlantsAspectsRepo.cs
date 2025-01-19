@@ -415,51 +415,51 @@ public class PlantsAspectsRepo : IPlantsAspectsRepo
 
         List<double> SunDegree = new List<double>(_panchang.calSunDegree(timeZone, date, dateNext).Result);
         string sunDegreeInStr = _panchang.GetSec_IntoDegreeMinSec(SunDegree[0]).ToString();
-        longtitude[0] = _panchang.GetSignDegreeMinSecInto_Deg(sunDegreeInStr, SunDegree[1]);
+        longtitude[0] = _panchang.GetSignDegreeMinSecInto_Deg(sunDegreeInStr, (int)SunDegree[1]);
 
         List<double> MoonDegree = new List<double>(_panchang.calMoonDegree(timeZone, date, dateNext).Result);
         string moonDegreeInStr = _panchang.GetSec_IntoDegreeMinSec(MoonDegree[0]).ToString();
-        longtitude[1] = _panchang.GetSignDegreeMinSecInto_Deg(moonDegreeInStr, MoonDegree[1]);
+        longtitude[1] = _panchang.GetSignDegreeMinSecInto_Deg(moonDegreeInStr, (int)MoonDegree[1]);
 
         List<double> MarsDegree = new List<double>(_panchang.calMarsDegree(timeZone, date, dateNext).Result);
         string marsDegreeInStr = _panchang.GetSec_IntoDegreeMinSec(MarsDegree[0]).ToString();
-        longtitude[2] = _panchang.GetSignDegreeMinSecInto_Deg(marsDegreeInStr, MarsDegree[1]);
+        longtitude[2] = _panchang.GetSignDegreeMinSecInto_Deg(marsDegreeInStr, (int)MarsDegree[1]);
 
         List<double> MercuryDegree = new List<double>(_panchang.calMercuryDegree(timeZone, date, dateNext).Result);
         string mercuryDegreeInStr = _panchang.GetSec_IntoDegreeMinSec(MercuryDegree[0]).ToString();
-        longtitude[3] = _panchang.GetSignDegreeMinSecInto_Deg(mercuryDegreeInStr, MercuryDegree[1]);
+        longtitude[3] = _panchang.GetSignDegreeMinSecInto_Deg(mercuryDegreeInStr, (int)MercuryDegree[1]);
 
         List<double> JupiterDegree = new List<double>(_panchang.calJupiterDegree(timeZone, date, dateNext).Result);
         string jupiterDegreeInStr = _panchang.GetSec_IntoDegreeMinSec(JupiterDegree[0]).ToString();
-        longtitude[4] = _panchang.GetSignDegreeMinSecInto_Deg(jupiterDegreeInStr, JupiterDegree[1]);
+        longtitude[4] = _panchang.GetSignDegreeMinSecInto_Deg(jupiterDegreeInStr, (int)JupiterDegree[1]);
 
         List<double> VenusDegree = new List<double>(_panchang.calJupiterDegree(timeZone, date, dateNext).Result);
         string venusDegreeInStr = _panchang.GetSec_IntoDegreeMinSec(VenusDegree[0]).ToString();
-        longtitude[5] = _panchang.GetSignDegreeMinSecInto_Deg(venusDegreeInStr, VenusDegree[1]);
+        longtitude[5] = _panchang.GetSignDegreeMinSecInto_Deg(venusDegreeInStr, (int)VenusDegree[1]);
 
         List<double> SaturnDegree = new List<double>(_panchang.calSaturnDegree(timeZone, date, dateNext).Result);
         string saturnDegreeInStr = _panchang.GetSec_IntoDegreeMinSec(SaturnDegree[0]).ToString();
-        longtitude[6] = _panchang.GetSignDegreeMinSecInto_Deg(saturnDegreeInStr, SaturnDegree[1]);
+        longtitude[6] = _panchang.GetSignDegreeMinSecInto_Deg(saturnDegreeInStr, (int)SaturnDegree[1]);
 
         List<double> RahuDegree = new List<double>(_panchang.calRahuDegree(timeZone, date, dateNext).Result);
         string rahuDegreeInStr = _panchang.GetSec_IntoDegreeMinSec(RahuDegree[0]).ToString();
-        longtitude[7] = _panchang.GetSignDegreeMinSecInto_Deg(rahuDegreeInStr, RahuDegree[1]);
+        longtitude[7] = _panchang.GetSignDegreeMinSecInto_Deg(rahuDegreeInStr, (int)RahuDegree[1]);
 
         List<double> KetuDegree = new List<double>(_panchang.calKetuDegree(timeZone, date, dateNext).Result);
         string ketuDegreeInStr = _panchang.GetSec_IntoDegreeMinSec(KetuDegree[0]).ToString();
-        longtitude[8] = _panchang.GetSignDegreeMinSecInto_Deg(ketuDegreeInStr, KetuDegree[1]);
+        longtitude[8] = _panchang.GetSignDegreeMinSecInto_Deg(ketuDegreeInStr, (int)KetuDegree[1]);
 
         List<double> UranusDegree = new List<double>(_panchang.calUranusDegree(timeZone, date, dateNext).Result);
         string uranusDegreeInStr = _panchang.GetSec_IntoDegreeMinSec(UranusDegree[0]).ToString();
-        longtitude[9] = _panchang.GetSignDegreeMinSecInto_Deg(uranusDegreeInStr, UranusDegree[1]);
+        longtitude[9] = _panchang.GetSignDegreeMinSecInto_Deg(uranusDegreeInStr, (int)UranusDegree[1]);
 
         List<double> NeptuneDegree = new List<double>(_panchang.calNeptuneDegree(timeZone, date, dateNext).Result);
         string neptuneDegreeInStr = _panchang.GetSec_IntoDegreeMinSec(NeptuneDegree[0]).ToString();
-        longtitude[10] = _panchang.GetSignDegreeMinSecInto_Deg(neptuneDegreeInStr, NeptuneDegree[1]);
+        longtitude[10] = _panchang.GetSignDegreeMinSecInto_Deg(neptuneDegreeInStr, (int)NeptuneDegree[1]);
 
         List<double> PlutoDegree = new List<double>(_panchang.calPlutoDegree(timeZone, date, dateNext).Result);
         string plutoDegreeInStr = _panchang.GetSec_IntoDegreeMinSec(PlutoDegree[0]).ToString();
-        longtitude[11] = _panchang.GetSignDegreeMinSecInto_Deg(plutoDegreeInStr, PlutoDegree[1]);
+        longtitude[11] = _panchang.GetSignDegreeMinSecInto_Deg(plutoDegreeInStr, (int)PlutoDegree[1]);
 
         return longtitude;
     }

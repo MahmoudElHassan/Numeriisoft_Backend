@@ -21,6 +21,6 @@ public interface IPanchangRepo
     double GetDegreeMinSecInto_Min(String position);
     string GetSec_IntoDegreeMinSec(double totalSecs);
     string GetMin_IntoDegreeMinSec(double totalMin);
-    double GetSignDegreeMinSecInto_Deg(String position, double sign);
+    double GetSignDegreeMinSecInto_Deg(String position, int sign);
     //Task<double> GetSignDegreeMinSecInto_Long(String position);
 }

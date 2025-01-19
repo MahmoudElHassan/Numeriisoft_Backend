@@ -14,4 +14,8 @@ public class AddGeographicDTO
     public int Timezone { get; set; } = 0;
     public string Place { get; set; }
     public string DateLightSaving { get; set; }
+    public string SunSignAndDegree { get; set; }
+    public string MoonSignAndDegree { get; set; }
+
+
 }

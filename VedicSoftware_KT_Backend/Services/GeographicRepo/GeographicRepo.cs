@@ -2,7 +2,10 @@
 using Innovative.SolarCalculator;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Microsoft.Extensions.Hosting;
+using Swashbuckle.AspNetCore.SwaggerGen;
 using System.Data;
+using System.Reflection;
+using System.Text.RegularExpressions;
 
 namespace VedicSoftware_KT_Backend;
 
@@ -73,19 +76,19 @@ public class GeographicRepo : IGeographicRepo
         #endregion
 
         #region Sun & Moon (Degree, Sign, Longtitude & Nakratsha)
-        // Sun Equations
-        List<double> Sun = new List<double>(_panchangRepo.calSunDegree(geographic.DateTime.ToUniversalTime(), date, dateNext).Result);
-        dbModel.SunDegree = _panchangRepo.GetSec_IntoDegreeMinSec(Sun[0]).ToString();
-        dbModel.SunSign = AddSign(Sun[1]);
-        dbModel.SunLongitude = _panchangRepo.GetSignDegreeMinSecInto_Deg(dbModel.SunDegree, Sun[1]);
+        // Sun Equations        
+        List<string> Sun = new List<string>(SignAndDegree(geographic.SunSignAndDegree));
+        dbModel.SunDegree = Sun[0];
+        dbModel.SunSign = AddSign(int.Parse(Sun[1]));
+        dbModel.SunLongitude = _panchangRepo.GetSignDegreeMinSecInto_Deg(dbModel.SunDegree, int.Parse(Sun[1]));
         var sunNakratsha = AddNakshatra(dbModel.SunDegree, dbModel.SunSign);
         dbModel.SunNakratsha = sunNakratsha[0];
 
         // Moon Equations
-        List<double> Moon = new List<double>(_panchangRepo.calMoonDegree(geographic.DateTime.ToUniversalTime(), date, dateNext).Result);
-        dbModel.MoonDegree = _panchangRepo.GetSec_IntoDegreeMinSec(Moon[0]).ToString();
-        dbModel.MoonSign = AddSign(Moon[1]);
-        dbModel.MoonLongitude = _panchangRepo.GetSignDegreeMinSecInto_Deg(dbModel.MoonDegree, Moon[1]);
+        List<string> Moon = new List<string>(SignAndDegree(geographic.MoonSignAndDegree));
+        dbModel.MoonDegree = Moon[0];
+        dbModel.MoonSign = AddSign(int.Parse(Moon[1]));
+        dbModel.MoonLongitude = _panchangRepo.GetSignDegreeMinSecInto_Deg(dbModel.MoonDegree, int.Parse(Moon[1]));
         var moonNakshatra = AddNakshatra(dbModel.MoonDegree, dbModel.MoonSign);
         dbModel.MoonNakshatra = moonNakshatra[0];
         #endregion
@@ -97,7 +100,7 @@ public class GeographicRepo : IGeographicRepo
         dbModel.Ritu = AddRitu(geographic.DateTime);
         dbModel.Chandrabala = AddChandrabala(dbModel.MoonSign);
         dbModel.Tarabala = AddTarabala(moonNakshatra[1]);
-        dbModel.Vedic_Ayana = AddVedic_Ayana(Sun[1]);
+        dbModel.Vedic_Ayana = AddVedic_Ayana(int.Parse(Sun[1]));
         #endregion
 
         #region Chaugadhiya, Hora , Rahu Kaal & Abhijeet Muhurat
@@ -137,6 +140,11 @@ public class GeographicRepo : IGeographicRepo
         dbModel.PlutoAspects = _plants.AddPlutoAspects(geographic.DateTime.ToUniversalTime(), date, dateNext).Result;
         #endregion
 
+        #region TaraChakraTable & GhatakData
+        dbModel.TaraChakra = GetTaraChakraSequence(dbModel.MoonNakshatra);
+        dbModel.GhatakData = GetGhatakData(dbModel.MoonSign);
+        #endregion
+
         return await Task.FromResult(dbModel);
     }
 
@@ -144,7 +152,7 @@ public class GeographicRepo : IGeographicRepo
 
     #region Private Method
 
-    private static string[] AddChaugadhiya(DateTime Time)
+    static string[] AddChaugadhiya(DateTime Time)
     {
         string[] planetDay = new string[7] { "AMRIT", "KAAL", "SHUBH", "ROG", "UDVEG", "CHAL", "LABH" };
         Dictionary<string, int> dicOfDays_day = new Dictionary<string, int>()
@@ -200,7 +208,7 @@ public class GeographicRepo : IGeographicRepo
         return chaugadhiya;
     }
 
-    private static string[] AddChaugadhiyaTime(DateTime sunrise, DateTime sunset, double dayLenght, double nightLength)
+    static string[] AddChaugadhiyaTime(DateTime sunrise, DateTime sunset, double dayLenght, double nightLength)
     {
         int today = sunrise.Day;
         double dayDiff = dayLenght / 8;
@@ -234,7 +242,7 @@ public class GeographicRepo : IGeographicRepo
         return chaugadhiya;
     }
 
-    private static string[] AddHora(DateTime Time)
+    static string[] AddHora(DateTime Time)
     {
         Dictionary<string, int> dicOfDays = new Dictionary<string, int>()
             {
@@ -265,7 +273,7 @@ public class GeographicRepo : IGeographicRepo
         return hora;
     }
 
-    private static string[] AddHoraTime(DateTime sunrise, DateTime sunset, double dayLenght, double nightLength)
+    static string[] AddHoraTime(DateTime sunrise, DateTime sunset, double dayLenght, double nightLength)
     {
         int today = sunrise.Day;
         double dayDiff = dayLenght / 12;
@@ -299,7 +307,7 @@ public class GeographicRepo : IGeographicRepo
         return hora;
     }
 
-    private static DateTime[] AddRahu_Kaal(DateTime sunrise, DateTime sunset)
+    static DateTime[] AddRahu_Kaal(DateTime sunrise, DateTime sunset)
     {
         Dictionary<string, int> dicOfDays = new Dictionary<string, int>()
             {
@@ -331,9 +339,28 @@ public class GeographicRepo : IGeographicRepo
         return rahuKaal;
     }
 
-    private static string AddSign(double signNo)
+    static string[] SignAndDegree(string signAndDegree)
     {
-        Dictionary<double, string> zodiacDic = new Dictionary<double, string>()
+        string[] result = new string[2];
+
+        // Use Regex for more robust parsing, handling potential variations
+        Match match = Regex.Match(signAndDegree, @"(\d+)s-(.+)");
+
+        if (match.Success)
+        {
+            string sign = match.Groups[1].Value;
+            string degree = match.Groups[2].Value;
+
+            result[1] = sign;
+            result[0] = degree;
+        }
+
+        return result;
+    }
+
+    static string AddSign(int signNo)
+    {
+        Dictionary<int, string> zodiacDic = new Dictionary<int, string>()
             {
                 {0, "Aries"},
                 {1 , "Taurus" },
@@ -352,12 +379,12 @@ public class GeographicRepo : IGeographicRepo
         return signName;
     }
 
-    private string[] AddNakshatra(string moonDegree, string moonSign)
+    string[] AddNakshatra(string degree, string sign)
     {
         string[] nakshtra = new string[2];
-        var DegreeInSec = _panchangRepo.GetDegreeMinSecInto_Sec(moonDegree);
+        var DegreeInSec = _panchangRepo.GetDegreeMinSecInto_Sec(degree);
 
-        List<AvakhadaChakra> dtb = _context.Set<AvakhadaChakra>().Where(x => x.ZodiacSign.Contains(moonSign)).Select(x => x).ToList();
+        List<AvakhadaChakra> dtb = _context.Set<AvakhadaChakra>().Where(x => x.ZodiacSign.Contains(sign)).Select(x => x).ToList();
         foreach (var dt in dtb)
         {
             if ((_panchangRepo.GetDegreeMinSecInto_Sec(dt.StartDegree) <= DegreeInSec) &&
@@ -371,7 +398,7 @@ public class GeographicRepo : IGeographicRepo
         return nakshtra;
     }
 
-    private static string AddYoga(DateTime sunrise, double sunLongitude, double moonLongitude)
+    static string AddYoga(DateTime sunrise, double sunLongitude, double moonLongitude)
     {
         string yoga = "";
         Dictionary<int, string> yogaDic = new Dictionary<int, string>()
@@ -415,7 +442,7 @@ public class GeographicRepo : IGeographicRepo
         return yoga;
     }
 
-    private static string[] AddTithiAndKaran(DateTime sunrise, double sunLongitude, double moonLongitude)
+    static string[] AddTithiAndKaran(DateTime sunrise, double sunLongitude, double moonLongitude)
     {
         string[] result = new string[4];
         string tithiresult = "", karan_first = "", karan_second = "";
@@ -561,7 +588,7 @@ public class GeographicRepo : IGeographicRepo
         return result;
     }
 
-    private static DateTime[] AddAbhijeet_Muhurat(DateTime sunrise, double sunriseInSec, double sunsetInSec)
+    static DateTime[] AddAbhijeet_Muhurat(DateTime sunrise, double sunriseInSec, double sunsetInSec)
     {
         DateTime[] result = new DateTime[2];
 
@@ -574,7 +601,7 @@ public class GeographicRepo : IGeographicRepo
         return result;
     }
 
-    private string AddPanchak(string moonNakshatra)
+    string AddPanchak(string moonNakshatra)
     {
         string panchak = "";
         string[] nakshatra = { "Dhanishtha", "Sata Bhishaj", "P Bhadrapada", "U Bhadrapada", "Revati" };
@@ -587,7 +614,7 @@ public class GeographicRepo : IGeographicRepo
         return panchak;
     }
 
-    private string AddMonth(DateTime dateTime)
+    string AddMonth(DateTime dateTime)
     {
         string month = "";
         int year = dateTime.Year;
@@ -605,7 +632,7 @@ public class GeographicRepo : IGeographicRepo
         return month;
     }
 
-    private string AddRitu(DateTime dateTime)
+    string AddRitu(DateTime dateTime)
     {
         string ritu = "";
         int year = dateTime.Year;
@@ -623,21 +650,21 @@ public class GeographicRepo : IGeographicRepo
         return ritu;
     }
 
-    private string AddChandrabala(string moonSign)
+    string AddChandrabala(string moonSign)
     {
         string chandrabala = "";
         var sign = _context.Set<Chandrabala>().Where(x => x.MoonZodiacSign.Contains(moonSign)).Select(x => x.ChandrabalaSign).FirstOrDefault();
         return chandrabala = sign;
     }
 
-    private string AddTarabala(string moonNakratsha)
+    string AddTarabala(string moonNakratsha)
     {
         string tarabala = "";
         var nakratsha = _context.Set<Tarabala>().Where(x => x.MoonNakshatra.Contains(moonNakratsha)).Select(x => x.TarabalaNakshatra).FirstOrDefault();
         return tarabala = nakratsha;
     }
 
-    private static string AddVedic_Ayana(double sunSign)
+    static string AddVedic_Ayana(double sunSign)
     {
         string vedicAyana = "";
 
@@ -649,5 +676,118 @@ public class GeographicRepo : IGeographicRepo
         return vedicAyana;
     }
 
+    static TaraChakra GetTaraChakraSequence(string moonNakshatra)
+    {
+        List<string> result = new List<string>();
+
+        Dictionary<string, int> taraChakra = new Dictionary<string, int>()
+        {
+            {"Ashwini", 1},
+            {"Bharani" , 2},
+            {"Krittika" , 3},
+            {"Rohini" , 4},
+            {"Mrigasira" , 5},
+            {"Ardra" , 6},
+            {"Punarvasu" , 7},
+            {"Pushya" , 8},
+            {"Ashlesha" , 9},
+            {"Magha" , 10},
+            {"P Phalguni" , 11},
+            {"U Phalguni" , 12},
+            {"Hasta" , 13},
+            {"Chitra" , 14},
+            {"Swati" , 15},
+            {"Vishakha" , 16},
+            {"Anuradha" , 17},
+            {"Jyeshtha" , 18},
+            {"Moola" , 19},
+            {"P Asadha" , 20},
+            {"U Asadha" , 21},
+            {"Shravana" , 22},
+            {"Dhanishtha" , 23},
+            {"Sata Bhishaj" , 24},
+            {"P Bhadrapada" , 25},
+            {"U Bhadrapada" , 26},
+            {"Revati" , 27}
+        };
+
+        string[] parts = moonNakshatra.Split('-');
+        string nakshatra = parts[0].Trim(); // Trim to remove leading/trailing spaces
+
+        if (taraChakra.ContainsKey(nakshatra))
+        {
+            int startIndex = taraChakra[nakshatra];
+            int totalNakshatras = taraChakra.Count;
+
+            // Use LINQ to get the keys in the correct order
+            var orderedKeys = taraChakra.OrderBy(kvp => kvp.Value).Select(kvp => kvp.Key).ToList();
+
+            for (int i = 0; i < totalNakshatras; i++)
+            {
+                int currentIndex = (startIndex + i - 1) % totalNakshatras;
+                string currentKey = orderedKeys[currentIndex];
+                int currentValue = taraChakra[currentKey];
+                result.Add($"{currentValue}. {currentKey}"); // Format as "Value. Key"
+            }
+        }
+
+        TaraChakra tara = new()
+        {
+            Janam = GetSubset(result, 0),
+            Sampat = GetSubset(result, 1),
+            Vipat = GetSubset(result, 2),
+            Kshem = GetSubset(result, 3),
+            Pratyari = GetSubset(result, 4),
+            Sadhak = GetSubset(result, 5),
+            Vadh = GetSubset(result, 6),
+            Mitra = GetSubset(result, 7),
+            Atimitra = GetSubset(result, 8)
+        };
+
+        return tara;
+    }
+
+    static IEnumerable<string> GetSubset(List<string> list, int startIndex)
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            yield return list[startIndex + i * 9];
+        }
+    }
+
+    static GhatakData GetGhatakData(string moonSign)
+    {
+        // Use a Dictionary to store the data, with Moon Sign at Birth as the key
+        Dictionary<string, GhatakData> ghatakData = new Dictionary<string, GhatakData>()
+        {
+            {"Aries", new GhatakData { Moon = "Aries", Tithi = "Nanda (1,6,11)", Day = "Sun", Nakshatra = "Magha", Lagna = "Aries" }},
+            {"Taurus", new GhatakData { Moon = "Virgo", Tithi = "Poorna (5,10,15)", Day = "Sat", Nakshatra = "Hasta", Lagna = "Taurus" }},
+            {"Gemini", new GhatakData { Moon = "Aquarius", Tithi = "Bhadra (2,7,12)", Day = "Mon", Nakshatra = "Swati", Lagna = "Cancer" }},
+            {"Cancer", new GhatakData { Moon = "Leo", Tithi = "Bhadra (2,7,12)", Day = "Wed", Nakshatra = "Anuradha", Lagna = "Libra" }},
+            {"Leo", new GhatakData { Moon = "Capricorn", Tithi = "Jaya (3,8,13)", Day = "Sat", Nakshatra = "Mula", Lagna = "Capricorn" }},
+            {"Virgo", new GhatakData { Moon = "Gemini", Tithi = "Poorna (5,10,15)", Day = "Sat", Nakshatra = "Shravana", Lagna = "Pisces" }},
+            {"Libra", new GhatakData { Moon = "Sagittarius", Tithi = "Rikta (4,9,14)", Day = "Thu", Nakshatra = "Shatabhishak", Lagna = "Virgo" }},
+            {"Scorpio", new GhatakData { Moon = "Taurus", Tithi = "Nanda (1,6,11)", Day = "Fri", Nakshatra = "Revati", Lagna = "Scorpio" }},
+            {"Sagittarius", new GhatakData { Moon = "Pisces", Tithi = "Jaya (3,8,13)", Day = "Fri", Nakshatra = "Ashwini", Lagna = "Sagittarius" }},
+            {"Capricorn", new GhatakData { Moon = "Leo", Tithi = "Rikta (4,9,14)", Day = "Tue", Nakshatra = "Rohini", Lagna = "Aquarius" }},
+            {"Aquarius", new GhatakData { Moon = "Sagittarius", Tithi = "Jaya (3,8,13)", Day = "Thu", Nakshatra = "Ardra", Lagna = "Gemini" }},
+            {"Pisces", new GhatakData { Moon = "Aquarius", Tithi = "Poorna (5,10,15)", Day = "Fri", Nakshatra = "Ashlesha", Lagna = "Leo" }}
+        };
+
+        ghatakData.TryGetValue(moonSign, out GhatakData data);
+
+        //GhatakData result = new()
+        //{
+        //    Moon = data.Moon,
+        //    Tithi = data.Tithi,
+        //    Day = data.Day,
+        //    Nakshatra = data.Nakshatra,
+        //    Lagna = data.Lagna,
+        //};
+
+        GhatakData ghatak = data;
+
+        return ghatak;
+    }
     #endregion
 }
