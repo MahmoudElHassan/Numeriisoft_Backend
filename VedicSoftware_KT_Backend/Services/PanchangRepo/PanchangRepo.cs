@@ -386,7 +386,7 @@ public class PanchangRepo : IPanchangRepo
     public double GetSignDegreeMinSecInto_Deg(String position, int sign)
     {
         String[] spilittedTime = position.Split(':');
-        sign -= 1;
+        sign = 1;
         int degree = Convert.ToInt32(spilittedTime[0]);
         int mins = Convert.ToInt32(spilittedTime[1]);
         int secs = Convert.ToInt32(spilittedTime[2]);
@@ -427,9 +427,9 @@ public class PanchangRepo : IPanchangRepo
             while (totalRaInMin < 0)
             {
                 totalRaInMin = (30 * 60 * 60) + totalRaInMin;
-                signFrom = signFrom - 1;
+                signFrom -= 1;
                 if (signFrom == 0) signFrom = 12;
-                if (signFrom > 12) signFrom = signFrom - 12;
+                if (signFrom > 12) signFrom -= 12;
             }
             if (totalRaInMin > (30 * 60 * 60))
             {
@@ -439,9 +439,9 @@ public class PanchangRepo : IPanchangRepo
             while (totalRaInMin >= (30 * 60 * 60))
             {
                 totalRaInMin = totalRaInMin - (30 * 60 * 60);
-                signFrom = signFrom + 1;
+                signFrom += 1;
                 if (signFrom == 0) signFrom = 12;
-                if (signFrom > 12) signFrom = signFrom - 12;
+                if (signFrom > 12) signFrom -= 12;
             }
 
             List<double> result =
