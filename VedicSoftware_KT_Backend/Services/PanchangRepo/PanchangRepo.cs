@@ -386,12 +386,11 @@ public class PanchangRepo : IPanchangRepo
     public double GetSignDegreeMinSecInto_Deg(String position, int sign)
     {
         String[] spilittedTime = position.Split(':');
-        sign = 1;
-        int degree = Convert.ToInt32(spilittedTime[0]);
-        int mins = Convert.ToInt32(spilittedTime[1]);
-        int secs = Convert.ToInt32(spilittedTime[2]);
+        double degree = Convert.ToInt32(spilittedTime[0]);
+        double mins = Convert.ToInt32(spilittedTime[1]);
+        double secs = Convert.ToInt32(spilittedTime[2]);
         double totalDeg = (sign * 30) + degree + (mins / 60) + (secs / 3600);
-        return Math.Round(totalDeg, 4);
+        return totalDeg;
     }
 
     #endregion
@@ -433,13 +432,13 @@ public class PanchangRepo : IPanchangRepo
             }
             if (totalRaInMin > (30 * 60 * 60))
             {
-                totalRaInMin = totalRaInMin - (30 * 60 * 60);
+                totalRaInMin -= (30 * 60 * 60);
                 signFrom = signTo;
             }
             while (totalRaInMin >= (30 * 60 * 60))
             {
-                totalRaInMin = totalRaInMin - (30 * 60 * 60);
-                signFrom += 1;
+                totalRaInMin -= (30 * 60 * 60);
+                signFrom = signFrom + 1;
                 if (signFrom == 0) signFrom = 12;
                 if (signFrom > 12) signFrom -= 12;
             }

@@ -118,6 +118,7 @@ public class GeographicRepo : IGeographicRepo
         List<string> TithiAndKaranList = new List<string>(AddTithiAndKaran(dbModel.Sunrise.ToUniversalTime(), dbModel.SunLongitude, dbModel.MoonLongitude));
         dbModel.Karan = TithiAndKaranList.GetRange(0, 2);
         dbModel.Tithi = TithiAndKaranList[2];
+        dbModel.Current_Karan = TithiAndKaranList[4];
         #endregion
 
         #region Muhurat Properties
@@ -375,7 +376,7 @@ public class GeographicRepo : IGeographicRepo
                 {10 , "Aquarius" },
                 {11 , "Pisces" },
             };
-        string signName = zodiacDic[(signNo - 1)];
+        string signName = zodiacDic[(signNo)];
         return signName;
     }
 
@@ -437,14 +438,14 @@ public class GeographicRepo : IGeographicRepo
         if (nithyaYoga > 27)
             nithyaYoga -= 27;
 
-        double yogaIndex = Math.Ceiling(nithyaYoga);
+        double yogaIndex = Math.Round(nithyaYoga);
         yoga = yogaDic[Convert.ToInt32(yogaIndex)];
         return yoga;
     }
 
     static string[] AddTithiAndKaran(DateTime sunrise, double sunLongitude, double moonLongitude)
     {
-        string[] result = new string[4];
+        string[] result = new string[5];
         string tithiresult = "", karan_first = "", karan_second = "";
         int tithiIndex = 0;
 
@@ -563,6 +564,7 @@ public class GeographicRepo : IGeographicRepo
         }
 
         int tithi_index = Convert.ToInt32(Math.Ceiling(tithiFormula));
+        double current_Karan = tithi_index - tithiFormula;
 
         // If tithi_index equal 30 or more => - 29
         if (tithi_index >= 30)
@@ -573,12 +575,17 @@ public class GeographicRepo : IGeographicRepo
         }
         else
         {
-            tithiIndex = tithi_index + 1;
+            tithiIndex = tithi_index;
             tithiresult = tithiDic[tithiIndex];
             karan_first = karanFDic[tithiIndex];
         }
 
         karan_second = karanSDic[tithi_index];
+
+        if(current_Karan >= 0.5)
+            result[4] = karan_first;
+        else
+            result[4] = karan_second;
 
         result[0] = karan_first;
         result[1] = karan_second;
@@ -666,14 +673,10 @@ public class GeographicRepo : IGeographicRepo
 
     static string AddVedic_Ayana(double sunSign)
     {
-        string vedicAyana = "";
-
-        if (sunSign >= 4 && sunSign <= 9)
-            vedicAyana = "Dakshinayan";
+        if (sunSign >= 3 && sunSign <= 8)
+            return "Dakshinayan";
         else
-            vedicAyana = "Uttarayan";
-
-        return vedicAyana;
+            return "Uttarayan";
     }
 
     static TaraChakra GetTaraChakraSequence(string moonNakshatra)

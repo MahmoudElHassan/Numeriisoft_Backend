@@ -43,6 +43,7 @@ public class Geographic
 
     public string Yoga { get; set; }
     public string Tithi { get; set; }
+    public string Current_Karan { get; set; }
 
     public IEnumerable<string> Karan { get; set; }
     public IEnumerable<DateTime> Rahu_Kaal { get; set; }
