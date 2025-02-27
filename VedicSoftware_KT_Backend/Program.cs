@@ -23,6 +23,7 @@ builder.Services.AddScoped<IPhoneNumberRepo, PhoneNumberRepo>();
 builder.Services.AddScoped<IVastuRepo, VastuRepo>();
 builder.Services.AddScoped<IMuhuratRepo, MuhuratRepo>();
 builder.Services.AddScoped<IHealthAnalysisRepo, HealthAnalysisRepo>();
+builder.Services.AddScoped<IMatchMakingRepo, MatchMakingRepo>();
 #endregion
 
 #region Allow Cors

@@ -1,10 +1,5 @@
-﻿using AutoMapper;
-using Innovative.SolarCalculator;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
-using Microsoft.Extensions.Hosting;
-using Swashbuckle.AspNetCore.SwaggerGen;
+﻿using Innovative.SolarCalculator;
 using System.Data;
-using System.Reflection;
 using System.Text.RegularExpressions;
 
 namespace VedicSoftware_KT_Backend;
@@ -99,7 +94,7 @@ public class GeographicRepo : IGeographicRepo
         dbModel.Month = AddMonth(geographic.DateTime);
         dbModel.Ritu = AddRitu(geographic.DateTime);
         dbModel.Chandrabala = AddChandrabala(dbModel.MoonSign);
-        dbModel.Tarabala = AddTarabala(moonNakshatra[1]);
+        dbModel.Tarabala = AddTarabala(dbModel.MoonNakshatra);
         dbModel.Vedic_Ayana = AddVedic_Ayana(int.Parse(Sun[1]));
         #endregion
 
@@ -146,10 +141,39 @@ public class GeographicRepo : IGeographicRepo
         dbModel.GhatakData = GetGhatakData(dbModel.MoonSign);
         #endregion
 
+        #region Yama
+        dbModel.PanchPakshi = GetPanchPakshi(geographic.PanchPakshi, dbModel.MoonNakshatra, dbModel.Tithi);
+
+        dbModel.Yama = GetYamaData(dbModel.PanchPakshi, dbModel.Vara, dbModel.Tithi, dbModel.Sunrise, dbModel.Sunset, dbModel.DayLenght, dbModel.NightLenght);
+        #endregion
+
+
+        return await Task.FromResult(dbModel);
+    }
+
+
+    public virtual async Task<AdditionalPanchang> AdditionalPanchang(AdditionalPanchangDTO panchangDTO)
+    {
+        var dbModel = new AdditionalPanchang();
+
+        if (!string.IsNullOrEmpty(panchangDTO.MoonSign))
+        {
+            dbModel.Chandrabala = AddChandrabala(panchangDTO.MoonSign);
+            dbModel.GhatakData = GetGhatakData(panchangDTO.MoonSign);
+        }
+
+        if (!string.IsNullOrEmpty(panchangDTO.MoonNakshatra))
+        {
+            dbModel.Tarabala = AddTarabala(panchangDTO.MoonNakshatra);
+            dbModel.TaraChakra = GetTaraChakraSequence(panchangDTO.MoonNakshatra);
+        }
+
         return await Task.FromResult(dbModel);
     }
 
     #endregion
+
+
 
     #region Private Method
 
@@ -582,7 +606,7 @@ public class GeographicRepo : IGeographicRepo
 
         karan_second = karanSDic[tithi_index];
 
-        if(current_Karan >= 0.5)
+        if (current_Karan >= 0.5)
             result[4] = karan_first;
         else
             result[4] = karan_second;
@@ -657,21 +681,7 @@ public class GeographicRepo : IGeographicRepo
         return ritu;
     }
 
-    string AddChandrabala(string moonSign)
-    {
-        string chandrabala = "";
-        var sign = _context.Set<Chandrabala>().Where(x => x.MoonZodiacSign.Contains(moonSign)).Select(x => x.ChandrabalaSign).FirstOrDefault();
-        return chandrabala = sign;
-    }
-
-    string AddTarabala(string moonNakratsha)
-    {
-        string tarabala = "";
-        var nakratsha = _context.Set<Tarabala>().Where(x => x.MoonNakshatra.Contains(moonNakratsha)).Select(x => x.TarabalaNakshatra).FirstOrDefault();
-        return tarabala = nakratsha;
-    }
-
-    static string AddVedic_Ayana(double sunSign)
+    string AddVedic_Ayana(double sunSign)
     {
         if (sunSign >= 3 && sunSign <= 8)
             return "Dakshinayan";
@@ -679,8 +689,67 @@ public class GeographicRepo : IGeographicRepo
             return "Uttarayan";
     }
 
-    static TaraChakra GetTaraChakraSequence(string moonNakshatra)
+
+
+    #region Additional Panchang functions
+    string AddChandrabala(string moonSign)
     {
+        string chandrabala;
+        var sign = _context.Set<Chandrabala>().Where(x => x.MoonZodiacSign.Contains(moonSign)).Select(x => x.ChandrabalaSign).FirstOrDefault();
+
+        return chandrabala = sign;
+    }
+
+    GhatakData GetGhatakData(string moonSign)
+    {
+        // Use a Dictionary to store the data, with Moon Sign at Birth as the key
+        Dictionary<string, GhatakData> ghatakData = new Dictionary<string, GhatakData>()
+        {
+            {"Aries", new GhatakData { Moon = "Aries", Tithi = "Nanda (1,6,11)", Day = "Sun", Nakshatra = "Magha", Lagna = "Aries" }},
+            {"Taurus", new GhatakData { Moon = "Virgo", Tithi = "Poorna (5,10,15)", Day = "Sat", Nakshatra = "Hasta", Lagna = "Taurus" }},
+            {"Gemini", new GhatakData { Moon = "Aquarius", Tithi = "Bhadra (2,7,12)", Day = "Mon", Nakshatra = "Swati", Lagna = "Cancer" }},
+            {"Cancer", new GhatakData { Moon = "Leo", Tithi = "Bhadra (2,7,12)", Day = "Wed", Nakshatra = "Anuradha", Lagna = "Libra" }},
+            {"Leo", new GhatakData { Moon = "Capricorn", Tithi = "Jaya (3,8,13)", Day = "Sat", Nakshatra = "Mula", Lagna = "Capricorn" }},
+            {"Virgo", new GhatakData { Moon = "Gemini", Tithi = "Poorna (5,10,15)", Day = "Sat", Nakshatra = "Shravana", Lagna = "Pisces" }},
+            {"Libra", new GhatakData { Moon = "Sagittarius", Tithi = "Rikta (4,9,14)", Day = "Thu", Nakshatra = "Shatabhishak", Lagna = "Virgo" }},
+            {"Scorpio", new GhatakData { Moon = "Taurus", Tithi = "Nanda (1,6,11)", Day = "Fri", Nakshatra = "Revati", Lagna = "Scorpio" }},
+            {"Sagittarius", new GhatakData { Moon = "Pisces", Tithi = "Jaya (3,8,13)", Day = "Fri", Nakshatra = "Ashwini", Lagna = "Sagittarius" }},
+            {"Capricorn", new GhatakData { Moon = "Leo", Tithi = "Rikta (4,9,14)", Day = "Tue", Nakshatra = "Rohini", Lagna = "Aquarius" }},
+            {"Aquarius", new GhatakData { Moon = "Sagittarius", Tithi = "Jaya (3,8,13)", Day = "Thu", Nakshatra = "Ardra", Lagna = "Gemini" }},
+            {"Pisces", new GhatakData { Moon = "Aquarius", Tithi = "Poorna (5,10,15)", Day = "Fri", Nakshatra = "Ashlesha", Lagna = "Leo" }}
+        };
+
+        ghatakData.TryGetValue(moonSign, out GhatakData data);
+
+        GhatakData ghatak = data;
+
+        return ghatak;
+    }
+
+    string AddTarabala(string moonNakratsha)
+    {
+        string nakshatra, tarabala;
+        string pattern = "^[a-zA-Z]+$";
+
+        if (Regex.IsMatch(moonNakratsha, pattern))
+        {
+            nakshatra = moonNakratsha.Trim();
+        }
+        else
+        {
+            string[] parts = moonNakratsha.Split('-');
+            nakshatra = parts[0].Trim(); // Trim to remove leading/trailing spaces
+        }
+
+        var result = _context.Set<Tarabala>().Where(x => x.MoonNakshatra.Contains(nakshatra)).Select(x => x.TarabalaNakshatra).FirstOrDefault();
+
+        return tarabala = result;
+    }
+
+    TaraChakra GetTaraChakraSequence(string moonNakratsha)
+    {
+        string nakshatra;
+        string pattern = "^[a-zA-Z]+$";
         List<string> result = new List<string>();
 
         Dictionary<string, int> taraChakra = new Dictionary<string, int>()
@@ -714,8 +783,15 @@ public class GeographicRepo : IGeographicRepo
             {"Revati" , 27}
         };
 
-        string[] parts = moonNakshatra.Split('-');
-        string nakshatra = parts[0].Trim(); // Trim to remove leading/trailing spaces
+        if (Regex.IsMatch(moonNakratsha, pattern))
+        {
+            nakshatra = moonNakratsha.Trim();
+        }
+        else
+        {
+            string[] parts = moonNakratsha.Split('-');
+            nakshatra = parts[0].Trim(); // Trim to remove leading/trailing spaces
+        }
 
         if (taraChakra.ContainsKey(nakshatra))
         {
@@ -730,7 +806,7 @@ public class GeographicRepo : IGeographicRepo
                 int currentIndex = (startIndex + i - 1) % totalNakshatras;
                 string currentKey = orderedKeys[currentIndex];
                 int currentValue = taraChakra[currentKey];
-                result.Add($"{currentValue}. {currentKey}"); // Format as "Value. Key"
+                result.Add($"{currentKey}"); // Format as "Value. Key"
             }
         }
 
@@ -750,7 +826,7 @@ public class GeographicRepo : IGeographicRepo
         return tara;
     }
 
-    static IEnumerable<string> GetSubset(List<string> list, int startIndex)
+    IEnumerable<string> GetSubset(List<string> list, int startIndex)
     {
         for (int i = 0; i < 3; i++)
         {
@@ -758,39 +834,668 @@ public class GeographicRepo : IGeographicRepo
         }
     }
 
-    static GhatakData GetGhatakData(string moonSign)
+    #endregion
+
+
+
+    #region Yama functions
+    string GetPanchPakshi(string panchPakshi, string moonNakshatra, string tithiIndex)
     {
-        // Use a Dictionary to store the data, with Moon Sign at Birth as the key
-        Dictionary<string, GhatakData> ghatakData = new Dictionary<string, GhatakData>()
+        string tithi = "", nakshatra = "", pakshi = "";
+        string pattern = "^[a-zA-Z]+$"; // ^ matches the beginning, $ matches the end, + means one or more
+
+        var nakshatraPakshaDict = new Dictionary<string, Dictionary<string, string>>()
         {
-            {"Aries", new GhatakData { Moon = "Aries", Tithi = "Nanda (1,6,11)", Day = "Sun", Nakshatra = "Magha", Lagna = "Aries" }},
-            {"Taurus", new GhatakData { Moon = "Virgo", Tithi = "Poorna (5,10,15)", Day = "Sat", Nakshatra = "Hasta", Lagna = "Taurus" }},
-            {"Gemini", new GhatakData { Moon = "Aquarius", Tithi = "Bhadra (2,7,12)", Day = "Mon", Nakshatra = "Swati", Lagna = "Cancer" }},
-            {"Cancer", new GhatakData { Moon = "Leo", Tithi = "Bhadra (2,7,12)", Day = "Wed", Nakshatra = "Anuradha", Lagna = "Libra" }},
-            {"Leo", new GhatakData { Moon = "Capricorn", Tithi = "Jaya (3,8,13)", Day = "Sat", Nakshatra = "Mula", Lagna = "Capricorn" }},
-            {"Virgo", new GhatakData { Moon = "Gemini", Tithi = "Poorna (5,10,15)", Day = "Sat", Nakshatra = "Shravana", Lagna = "Pisces" }},
-            {"Libra", new GhatakData { Moon = "Sagittarius", Tithi = "Rikta (4,9,14)", Day = "Thu", Nakshatra = "Shatabhishak", Lagna = "Virgo" }},
-            {"Scorpio", new GhatakData { Moon = "Taurus", Tithi = "Nanda (1,6,11)", Day = "Fri", Nakshatra = "Revati", Lagna = "Scorpio" }},
-            {"Sagittarius", new GhatakData { Moon = "Pisces", Tithi = "Jaya (3,8,13)", Day = "Fri", Nakshatra = "Ashwini", Lagna = "Sagittarius" }},
-            {"Capricorn", new GhatakData { Moon = "Leo", Tithi = "Rikta (4,9,14)", Day = "Tue", Nakshatra = "Rohini", Lagna = "Aquarius" }},
-            {"Aquarius", new GhatakData { Moon = "Sagittarius", Tithi = "Jaya (3,8,13)", Day = "Thu", Nakshatra = "Ardra", Lagna = "Gemini" }},
-            {"Pisces", new GhatakData { Moon = "Aquarius", Tithi = "Poorna (5,10,15)", Day = "Fri", Nakshatra = "Ashlesha", Lagna = "Leo" }}
+            { "Ashwini", new Dictionary<string, string>
+                {
+                    { "Shukla", "Vulture" },
+                    { "Krishna", "Peacock" }
+                }
+            },
+            { "Bharani", new Dictionary<string, string>
+                {
+                    { "Shukla", "Vulture" },
+                    { "Krishna", "Peacock" }
+                }
+            },
+            { "Krittika", new Dictionary<string, string>
+                {
+                    { "Shukla", "Vulture" },
+                    { "Krishna", "Peacock" }
+                }
+            },
+            { "Rohini", new Dictionary<string, string>
+                {
+                    { "Shukla", "Vulture" },
+                    { "Krishna", "Peacock" }
+                }
+            },
+            { "Mrigasira", new Dictionary<string, string>
+                {
+                    { "Shukla", "Vulture" },
+                    { "Krishna", "Peacock" }
+                }
+            },
+            { "Ardra", new Dictionary<string, string>
+                {
+                    { "Shukla", "Owl" },
+                    { "Krishna", "Cock" }
+                }
+            },
+            { "Punarvasu", new Dictionary<string, string>
+                {
+                    { "Shukla", "Owl" },
+                    { "Krishna", "Cock" }
+                }
+            },
+            { "Pushya", new Dictionary<string, string>
+                {
+                    { "Shukla", "Owl" },
+                    { "Krishna", "Cock" }
+                }
+            },
+            { "Ashlesha", new Dictionary<string, string>
+                {
+                    { "Shukla", "Owl" },
+                    { "Krishna", "Cock" }
+                }
+            },
+            { "Magha", new Dictionary<string, string>
+                {
+                    { "Shukla", "Owl" },
+                    { "Krishna", "Cock" }
+                }
+            },
+            { "P Phalguni", new Dictionary<string, string>
+                {
+                    { "Shukla", "Owl" },
+                    { "Krishna", "Cock" }
+                }
+            },
+            { "U Phalguni", new Dictionary<string, string>
+                {
+                    { "Shukla", "Crow" },
+                    { "Krishna", "Crow" }
+                }
+            },
+            { "Hasta", new Dictionary<string, string>
+                {
+                    { "Shukla", "Crow" },
+                    { "Krishna", "Crow" }
+                }
+            },
+            { "Chitra", new Dictionary<string, string>
+                {
+                    { "Shukla", "Crow" },
+                    { "Krishna", "Crow" }
+                }
+            },
+            { "Swati", new Dictionary<string, string>
+                {
+                    { "Shukla", "Crow" },
+                    { "Krishna", "Crow" }
+                }
+            },
+            { "Vishakha", new Dictionary<string, string>
+                {
+                    { "Shukla", "Crow" },
+                    { "Krishna", "Crow" }
+                }
+            },
+            { "Anuradha", new Dictionary<string, string>
+                {
+                    { "Shukla", "Cock" },
+                    { "Krishna", "Owl" }
+                }
+            },
+            { "Jyeshtha", new Dictionary<string, string>
+                {
+                    { "Shukla", "Cock" },
+                    { "Krishna", "Owl" }
+                }
+            },
+            { "Moola", new Dictionary<string, string>
+                {
+                    { "Shukla", "Cock" },
+                    { "Krishna", "Owl" }
+                }
+            },
+            { "P Asadha", new Dictionary<string, string>
+                {
+                    { "Shukla", "Cock" },
+                    { "Krishna", "Owl" }
+                }
+            },
+            { "U Asadha", new Dictionary<string, string>
+                {
+                    { "Shukla", "Cock" },
+                    { "Krishna", "Owl" }
+                }
+            },
+            { "Shravana", new Dictionary<string, string>
+                {
+                    { "Shukla", "Peacock" },
+                    { "Krishna", "Vulture" }
+                }
+            },
+            { "Dhanishtha", new Dictionary<string, string>
+                {
+                    { "Shukla", "Peacock" },
+                    { "Krishna", "Vulture" }
+                }
+            },
+            { "Sata Bhishaj", new Dictionary<string, string>
+                {
+                    { "Shukla", "Peacock" },
+                    { "Krishna", "Vulture" }
+                }
+            },
+            { "P Bhadrapada", new Dictionary<string, string>
+                {
+                    { "Shukla", "Peacock" },
+                    { "Krishna", "Vulture" }
+                }
+            },
+            { "U Bhadrapada", new Dictionary<string, string>
+                {
+                    { "Shukla", "Peacock" },
+                    { "Krishna", "Vulture" }
+                }
+            },
+            { "Revati", new Dictionary<string, string>
+                {
+                    { "Shukla", "Peacock" },
+                    { "Krishna", "Vulture" }
+                }
+            },
         };
 
-        ghatakData.TryGetValue(moonSign, out GhatakData data);
+        //if (string.IsNullOrEmpty(panchPakshi)) // Check for null or empty string first
+        if (Regex.IsMatch(panchPakshi, pattern))
+        {
+            List<string> pakshis = new List<string> { "Vulture", "Owl", "Crow", "Cock", "Peacock" };
 
-        //GhatakData result = new()
-        //{
-        //    Moon = data.Moon,
-        //    Tithi = data.Tithi,
-        //    Day = data.Day,
-        //    Nakshatra = data.Nakshatra,
-        //    Lagna = data.Lagna,
-        //};
+            // Case-insensitive comparison using LINQ Any and StringComparison.OrdinalIgnoreCase
+            pakshi = pakshis.FirstOrDefault(pakshi => pakshi.Equals(panchPakshi, StringComparison.OrdinalIgnoreCase));
 
-        GhatakData ghatak = data;
+            return pakshi;
+        }
+        else
+        {
+            string[] tithiParts = tithiIndex.Split(' ');
+            tithi = tithiParts[0]; // Trim to remove leading/trailing spaces
 
-        return ghatak;
+            string[] nakshatraParts = moonNakshatra.Split('-');
+            nakshatra = nakshatraParts[0].Trim(); // Trim to remove leading/trailing spaces
+
+            if (nakshatraPakshaDict.ContainsKey(nakshatra) &&
+                nakshatraPakshaDict[nakshatra].ContainsKey(tithi))
+            {
+                pakshi = nakshatraPakshaDict[nakshatra][tithi];
+                return pakshi;
+            }
+            else
+            {
+                return ("Invalid Nakshatra or Paksha.");
+            }
+        }
     }
+
+    Yama GetYamaData(string targetPakshi, string vara, string tithi, DateTime sunrise, DateTime sunset, int dayLength, int nightLength)
+    {
+        string[] tithiParts = tithi.Split(' ');
+        string paksha = tithiParts[0]; // Trim to remove leading/trailing spaces
+
+        var yamaRecords = _context.Set<PANCHPAKSHI>().Where(x => x.day.Contains(vara) & x.Paksha.Contains(paksha)).Select(s => s).ToList();
+
+        if (yamaRecords == null || yamaRecords.Count == 0)
+            return null; // Or handle the case where no records are found
+
+        List<string> pakshis = new List<string> { "Vulture", "Owl", "Crow", "Cock", "Peacock", };
+        int targetIndex = pakshis.IndexOf(targetPakshi);
+
+        if (targetIndex == -1)
+            throw new ArgumentException("Invalid targetPakshi: " + targetPakshi);
+
+
+        // Calculate Yama durations:
+        int yamaDayDuration = dayLength / 5; // Use double for precision
+        int yamaNightDuration = nightLength / 5;
+
+        DateTime realSunrise = sunrise;
+        DateTime realSunset = sunset;
+
+        // Get Strong & Weak
+        var birdData = GetPakshaPatchi();
+
+        // Get Friends & Enemies 
+        List<string> relation = new List<string>();
+        List<string> bird = new List<string>();
+        foreach (var outerKvp in _relationData)
+        {
+            if (outerKvp.Key.Bird.Contains(targetPakshi) && outerKvp.Key.Paksha.Contains(paksha))
+            {
+                var result = outerKvp.Value.Select(x => x).ToList();
+                for (int i = 0; i < result.Count(); i++)
+                {
+                    for (int j = 0; j < result[i].Value.Count(); j++)
+                    {
+                        relation.Add(result[i].Key);
+                        bird.Add(result[i].Value[j]);
+                    }
+                }
+            }
+        }
+
+        // 1. Pakshi Ordering (First Sort):
+        List<string> orderedPakshis = new List<string>();
+        orderedPakshis.Add(targetPakshi);
+        for (int i = targetIndex + 1; i < pakshis.Count; i++) { orderedPakshis.Add(pakshis[i]); }
+        for (int i = 0; i < targetIndex; i++) { orderedPakshis.Add(pakshis[i]); }
+
+
+        // 2. Yama Ordering (Second Sort):
+        List<PANCHPAKSHI> sortedRecords = new List<PANCHPAKSHI>();
+
+        foreach (var yamaGroup in yamaRecords.GroupBy(r => r.YAMA))
+        {
+            List<PANCHPAKSHI> pakshiOrderedGroup = yamaGroup
+                .OrderBy(record => orderedPakshis.IndexOf(record.BirdName))
+                .ToList();
+
+            List<int> yamaOrderIndices = GetYamaOrderIndexies(paksha, yamaGroup.Key);
+
+            List<PANCHPAKSHI> yamaOrderedGroup = new List<PANCHPAKSHI>();
+            foreach (int index in yamaOrderIndices)
+            {
+                if (index >= 0 && index < pakshiOrderedGroup.Count)
+                {
+                    yamaOrderedGroup.Add(pakshiOrderedGroup[index]);
+                }
+            }
+
+            sortedRecords.AddRange(yamaOrderedGroup);
+        }
+
+        Yama yamaData = new Yama();
+
+        DateTime currentTime;
+
+        foreach (var yamaGroup in sortedRecords.GroupBy(r => r.YAMA))
+        {
+            YamaData currentYamaData = yamaData.GetYamaData(yamaGroup.Key);
+
+            if (currentYamaData != null)
+            {
+                List<string> pakshiList = new List<string>();
+                List<string> activitiesList = new List<string>();
+                List<string> fromDates = new List<string>();
+                List<string> toDates = new List<string>();
+                List<string> relationship = new List<string>();
+                List<string> panchPakshi = new List<string>();
+                List<string> impact = new List<string>();
+                List<string> description = new List<string>();
+
+                if (yamaGroup.Key >= 1 && yamaGroup.Key <= 5)
+                {
+                    currentTime = sunrise; // Start time for day yamas
+                    sunrise = sunrise.AddSeconds(yamaDayDuration);
+                }
+                else
+                {
+                    currentTime = sunset; // Start time for night yamas
+                    sunset = sunset.AddSeconds(yamaNightDuration);
+                }
+
+
+                foreach (var record in yamaGroup)
+                {
+                    pakshiList.Add(record.BirdName);
+                    activitiesList.Add(record.Activities);
+
+                    string time;
+                    if (currentTime < realSunset)
+                    {
+                        time = "Day";
+                        fromDates.Add(currentTime.ToShortTimeString());
+
+                        currentTime = CalculateYamaTime(realSunset, paksha, time, yamaDayDuration, yamaNightDuration, currentTime, record);
+
+                        toDates.Add(currentTime.ToShortTimeString());
+
+                        panchPakshi.Add(GetFinal(vara, paksha, time, record.BirdName));
+                    }
+                    else
+                    {
+                        time = "Night";
+
+                        if (currentTime.Day == realSunset.Day)
+                        {
+                            fromDates.Add(currentTime.ToShortTimeString());
+
+                            currentTime = CalculateYamaTime(realSunset, paksha, time, yamaDayDuration, yamaNightDuration, currentTime, record);
+
+                            toDates.Add(currentTime.ToShortTimeString());
+                        }
+                        else
+                        {
+                            fromDates.Add(currentTime.ToShortTimeString() + " at day: " + currentTime.ToShortDateString());
+
+                            currentTime = CalculateYamaTime(realSunset, paksha, time, yamaDayDuration, yamaNightDuration, currentTime, record);
+
+                            toDates.Add(currentTime.ToShortTimeString() + " at day: " + currentTime.ToShortDateString());
+                        }
+
+                        panchPakshi.Add(GetFinal(vara, paksha, time, record.BirdName));
+                    }
+
+                    if (bird.Contains(record.BirdName))
+                    {
+                        int index = bird.IndexOf(record.BirdName);
+                        relationship.Add(relation[index]);
+                    }
+                    else
+                    {
+                        relationship.Add("Self");
+                    }
+
+                    if (_impactData.TryGetValue((relationship[relationship.Count - 1], record.Activities), out var result))
+                    {
+                        impact.Add(result.Final);
+                        description.Add(result.Description);
+                    }
+                }
+
+                currentYamaData.Pakshi = pakshiList;
+                currentYamaData.Activities = activitiesList;
+                currentYamaData.FromDate = fromDates;
+                currentYamaData.ToDate = toDates;
+                currentYamaData.Relationship = relationship;
+                currentYamaData.PanchPakshi = panchPakshi;
+                currentYamaData.Impact = impact;
+                currentYamaData.Description = description;
+            }
+        }
+
+        return yamaData;
+    }
+
+    static int GetPercentage(string paksha, string dayNight, string activity)
+    {
+        if (YamaPercentages.TryGetValue((paksha, dayNight, activity), out int percentage))
+            return percentage;
+        else
+            // Handle key not found (return default, throw exception, or log)
+            return 0;
+
+    }
+
+    static int CalculateTimePortion(int percentage, int period)
+    {
+        if (percentage < 0 || percentage > 100)
+        {
+            throw new ArgumentOutOfRangeException("Percentage must be between 0 and 100.");
+        }
+
+        if (period <= 0)
+        {
+            throw new ArgumentOutOfRangeException("Period must be a positive integer.");
+        }
+
+        // Calculate the portion of the period corresponding to the percentage.
+        // Using Math.Round to round to the nearest whole number.
+        int timePortion = (int)Math.Round((double)(percentage * period) / 100);
+
+        return timePortion;
+    }
+
+    static DateTime CalculateYamaTime(DateTime sunset, string paksha, string time, int yamaDayDuration, int yamaNightDuration, DateTime currentTime, PANCHPAKSHI record)
+    {
+        int preceentage, yamaTime;
+        if (currentTime < sunset)
+        {
+            preceentage = GetPercentage(paksha, time, record.Activities);
+            yamaTime = CalculateTimePortion(preceentage, yamaDayDuration);
+            currentTime = currentTime.AddSeconds(yamaTime); //Increment for the next Yama.
+        }
+        else
+        {
+            preceentage = GetPercentage(paksha, time, record.Activities);
+            yamaTime = CalculateTimePortion(preceentage, yamaNightDuration);
+            currentTime = currentTime.AddSeconds(yamaTime); //Increment for the next Yama.
+        }
+
+        return currentTime;
+    }
+
+    static List<int> GetYamaOrderIndexies(string paksha, int yama)
+    {
+        if (paksha == "Shukla")
+        {
+            switch (yama)
+            {
+                case 1: return new List<int> { 0, 1, 2, 3, 4 };
+                case 2: return new List<int> { 1, 2, 3, 4, 0 };
+                case 3: return new List<int> { 2, 3, 4, 0, 1 };
+                case 4: return new List<int> { 3, 4, 0, 1, 2 };
+                case 5: return new List<int> { 4, 0, 1, 2, 3 };
+                case 6: return new List<int> { 0, 1, 2, 3, 4 };
+                case 7: return new List<int> { 4, 0, 1, 2, 3 };
+                case 8: return new List<int> { 3, 4, 0, 1, 2 };
+                case 9: return new List<int> { 2, 3, 4, 0, 1 };
+                case 10: return new List<int> { 1, 2, 3, 4, 0 };
+                default: return new List<int>(); ;
+            }
+        }
+        else if (paksha == "Krishna")
+        {
+            switch (yama)
+            {
+                case 1: return new List<int> { 0, 1, 2, 3, 4 };
+                case 2: return new List<int> { 2, 3, 4, 0, 1 };
+                case 3: return new List<int> { 4, 0, 1, 2, 3 };
+                case 4: return new List<int> { 1, 2, 3, 4, 0 };
+                case 5: return new List<int> { 3, 4, 0, 1, 2 };
+                case 6: return new List<int> { 0, 1, 2, 3, 4 };
+                case 7: return new List<int> { 4, 0, 1, 2, 3 };
+                case 8: return new List<int> { 3, 4, 0, 1, 2 };
+                case 9: return new List<int> { 2, 3, 4, 0, 1 };
+                case 10: return new List<int> { 1, 2, 3, 4, 0 };
+                default: return new List<int>(); ;
+            }
+        }
+        else
+        {
+            return new List<int>();
+        }
+    }
+
+    static List<int> GetYamaOrderIndexies2(string paksha, int yama)
+    {
+        if (paksha == "Shukla")
+        {
+            switch (yama)
+            {
+                case 1: return new List<int> { 0, 1, 2, 3, 4 };
+                case 2: return new List<int> { 0, 2, 3, 4, 1 };
+                case 3: return new List<int> { 0, 3, 4, 2, 1 };
+                case 4: return new List<int> { 0, 4, 3, 1, 2 };
+                case 5: return new List<int> { 0, 4, 1, 2, 3 };
+                case 6: return new List<int> { 0, 1, 2, 3, 4 };
+                case 7: return new List<int> { 0, 4, 1, 2, 3 };
+                case 8: return new List<int> { 0, 4, 3, 1, 2 };
+                case 9: return new List<int> { 0, 3, 4, 2, 1 };
+                case 10: return new List<int> { 0, 2, 3, 4, 1 };
+                default: return new List<int>(); ;
+            }
+        }
+        else if (paksha == "Krishna")
+        {
+            switch (yama)
+            {
+                case 1: return new List<int> { 0, 1, 2, 3, 4 };
+                case 2: return new List<int> { 0, 3, 4, 2, 1 };
+                case 3: return new List<int> { 0, 4, 1, 2, 3 };
+                case 4: return new List<int> { 0, 2, 3, 4, 1 };
+                case 5: return new List<int> { 0, 4, 3, 1, 2 };
+                case 6: return new List<int> { 0, 1, 2, 3, 4 };
+                case 7: return new List<int> { 0, 4, 1, 2, 3 };
+                case 8: return new List<int> { 0, 4, 3, 1, 2 };
+                case 9: return new List<int> { 0, 3, 4, 2, 1 };
+                case 10: return new List<int> { 0, 2, 3, 4, 1 };
+                default: return new List<int>(); ;
+            }
+        }
+        else
+        {
+            return new List<int>();
+        }
+    }
+
+    string GetFinal(string vara, string paksha, string time, string birdName)
+    {
+        string result = "";
+        var birdData = GetPakshaPatchi();
+
+        if (birdData.TryGetValue((vara, paksha, time), out var birds)) // Reusing 'birds' variable
+        {
+            if (birds.RulingBird == birdName)
+                result ="Strong";
+            else if (birds.WeakBird == birdName)
+                result = "Weak";
+            else
+                result = "";
+        }
+
+        return result;
+    }
+
+    static Dictionary<(string Paksha, string DayNight, string Activity), int> YamaPercentages { get; } = new Dictionary<(string Paksha, string DayNight, string Activity), int>()
+    {
+        { ("Shukla", "Day", "Dying"), 8 },
+        { ("Shukla", "Day", "Sleeping"), 13 },
+        { ("Shukla", "Day", "Walking"), 25 },
+        { ("Shukla", "Day", "Eating"), 21 },
+        { ("Shukla", "Day", "Ruling"), 33 },
+        { ("Shukla", "Night", "Dying"), 25 },
+        { ("Shukla", "Night", "Sleeping"), 17 },
+        { ("Shukla", "Night", "Walking"), 21 },
+        { ("Shukla", "Night", "Eating"), 21 },
+        { ("Shukla", "Night", "Ruling"), 17 },
+        { ("Krishna", "Day", "Dying"), 21 },
+        { ("Krishna", "Day", "Sleeping"), 8 },
+        { ("Krishna", "Day", "Walking"), 25 },
+        { ("Krishna", "Day", "Eating"), 33 },
+        { ("Krishna", "Day", "Ruling"), 13 },
+        { ("Krishna", "Night", "Dying"), 17 },
+        { ("Krishna", "Night", "Sleeping"), 13 },
+        { ("Krishna", "Night", "Walking"), 29 },
+        { ("Krishna", "Night", "Eating"), 29 },
+        { ("Krishna", "Night", "Ruling"), 13 }
+    };
+
+    static Dictionary<(string Day, string Paksha, string Time), (string RulingBird, string WeakBird)> GetPakshaPatchi()
+    {
+        return new Dictionary<(string Day, string Paksha, string Time), (string RulingBird, string WeakBird)>
+        {
+            { ("Sunday", "Shukla", "Day"), ("Vulture", "Owl") },
+            { ("Sunday", "Shukla", "Night"), ("Crow", "Owl") },
+            { ("Sunday", "Krishna", "Day"), ("Cock", "Crow") },
+            { ("Sunday", "Krishna", "Night"), ("Vulture", "Crow") },
+            { ("Monday", "Shukla", "Day"), ("Owl", "Crow") },
+            { ("Monday", "Shukla", "Night"), ("Cock", "Crow") },
+            { ("Monday", "Krishna", "Day"), ("Peacock", "Owl") },
+            { ("Monday", "Krishna", "Night"), ("Cock", "Owl") },
+            { ("Tuesday", "Shukla", "Day"), ("Vulture", "Cock") },
+            { ("Tuesday", "Shukla", "Night"), ("Crow", "Cock") },
+            { ("Tuesday", "Krishna", "Day"), ("Cock", "Vulture") },
+            { ("Tuesday", "Krishna", "Night"), ("Vulture", "Vulture") },
+            { ("Wednesday", "Shukla", "Day"), ("Owl", "Peacock") },
+            { ("Wednesday", "Shukla", "Night"), ("Cock", "Peacock") },
+            { ("Wednesday", "Krishna", "Day"), ("Crow", "Peacock") },
+            { ("Wednesday", "Krishna", "Night"), ("Owl", "Peacock") },
+            { ("Thursday", "Shukla", "Day"), ("Crow", "Vulture") },
+            { ("Thursday", "Shukla", "Night"), ("Peacock", "Vulture") },
+            { ("Thursday", "Krishna", "Day"), ("Owl", "Cock") },
+            { ("Thursday", "Krishna", "Night"), ("Crow", "Cock") },
+            { ("Friday", "Shukla", "Day"), ("Cock", "Owl") },
+            { ("Friday", "Shukla", "Night"), ("Vulture", "Owl") },
+            { ("Friday", "Krishna", "Day"), ("Vulture", "Peacock") },
+            { ("Friday", "Krishna", "Night"), ("Peacock", "Peacock") },
+            { ("Saturday", "Shukla", "Day"), ("Peacock", "Vulture") },
+            { ("Saturday", "Shukla", "Night"), ("Owl", "Vulture") },
+            { ("Saturday", "Krishna", "Day"), ("Peacock", "Cock") },
+            { ("Saturday", "Krishna", "Night"), ("Cock", "Cock") }
+        };
+    }
+
+    static readonly Dictionary<(string Bird, string Paksha), Dictionary<string, List<string>>> _relationData = new()
+        {
+            { ("Vulture", "Shukla"), new Dictionary<string, List<string>> {
+                { "Friends", new List<string> { "Peacock", "Owl" } },
+                { "Enemy", new List<string> { "Crow", "Cock" } }
+            }},
+            { ("Owl", "Shukla"), new Dictionary<string, List<string>> {
+                { "Friends", new List<string> { "Vulture", "Crow" } },
+                { "Enemy", new List<string> { "Cock", "Peacock" } }
+            }},
+            { ("Crow", "Shukla"), new Dictionary<string, List<string>> {
+                { "Friends", new List<string> { "Owl", "Cock" } },
+                { "Enemy", new List<string> { "Vulture", "Peacock" } }
+            }},
+            { ("Cock", "Shukla"), new Dictionary<string, List<string>> {
+                { "Friends", new List<string> { "Owl", "Peacock" } },
+                { "Enemy", new List<string> { "Vulture", "Owl" } }
+            }},
+            { ("Peacock", "Shukla"), new Dictionary<string, List<string>> {
+                { "Friends", new List<string> { "Vulture", "Cock" } },
+                { "Enemy", new List<string> { "Owl", "Crow" } }
+            }},
+            { ("Vulture", "Krishna"), new Dictionary<string, List<string>> {
+                { "Friends", new List<string> { "Peacock", "Crow" } },
+                { "Enemy", new List<string> { "Owl", "Cock" } }
+            }},
+            { ("Owl", "Krishna"), new Dictionary<string, List<string>> {
+                { "Friends", new List<string> { "Cock", "Crow" } },
+                { "Enemy", new List<string> { "Vulture", "Peacock" } }
+            }},
+            { ("Crow", "Krishna"), new Dictionary<string, List<string>> {
+                { "Friends", new List<string> { "Owl", "Vulture" } },
+                { "Enemy", new List<string> { "Peacock", "Cock" } }
+            }},
+            { ("Cock", "Krishna"), new Dictionary<string, List<string>> {
+                { "Friends", new List<string> { "Peacock", "Owl" } },
+                { "Enemy", new List<string> { "Crow", "Vulture" } }
+            }},
+            { ("Peacock", "Krishna"), new Dictionary<string, List<string>> {
+                { "Friends", new List<string> { "Vulture", "Cock" } },
+                { "Enemy", new List<string> { "Owl", "Crow" } }
+            }}
+        };
+
+    static readonly Dictionary<(string Relation, string Activite), (string Final, string Description)> _impactData = new()
+    {
+        { ("Self", "Ruling"), ("Very good (Succed)", "Best for Important action") },
+        { ("Self", "Eating"), ("Good (Energize)", "Great for preparation and gaining strength") },
+        { ("Self", "Walking"), ("Average (Action)", "Ideal for routine work") },
+        { ("Self", "Sleeping"), ("Bad (Relax)", "A time to rest and recharge") },
+        { ("Self", "Dying"), ("Very bad (Caution)", "Best for introspection and regeneration") },
+
+        { ("Friends", "Ruling"), ("Good (Energize)", "Great for preparation and gaining strength") },
+        { ("Friends", "Eating"), ("Average (Action)", "Ideal for routine work") },
+        { ("Friends", "Walking"), ("Average (Action)", "Ideal for routine work") },
+        { ("Friends", "Sleeping"), ("Bad (Relax)", "A time to rest and recharge") },
+        { ("Friends", "Dying"), ("Very bad (Caution)", "Best for introspection and regeneration") },
+
+        { ("Enemy", "Ruling"), ("Average (Action)", "Ideal for routine work") },
+        { ("Enemy", "Eating"), ("Bad (Relax)", "A time to rest and recharge") },
+        { ("Enemy", "Walking"), ("Bad (Relax)", "A time to rest and recharge") },
+        { ("Enemy", "Sleeping"), ("Bad (Relax)", "A time to rest and recharge") },
+        { ("Enemy", "Dying"), ("Very bad (Caution)", "Best for introspection and regeneration") }
+    };
+
+    #endregion
+
+
     #endregion
 }

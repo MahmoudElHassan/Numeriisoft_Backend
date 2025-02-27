@@ -12,6 +12,7 @@ public class GeographicController : Controller
     private readonly IPhoneNumberRepo _phoneNumberRepo;
     private readonly IVastuRepo _vastuRepo;
     private readonly IHealthAnalysisRepo _healthAnalysis;
+    private readonly IMatchMakingRepo _matchMaking;
     #endregion
 
     #region Ctor
@@ -20,13 +21,15 @@ public class GeographicController : Controller
         IPanchangRepo panchangRepo,
         IPhoneNumberRepo phoneNumberRepo,
         IVastuRepo vastuRepo,
-        IHealthAnalysisRepo healthAnalysis)
+        IHealthAnalysisRepo healthAnalysis,
+        IMatchMakingRepo matchMaking)
     {
         _geographicRepo = geographicRepo;
         _panchangRepo = panchangRepo;
         _phoneNumberRepo = phoneNumberRepo;
         _vastuRepo = vastuRepo;
         _healthAnalysis = healthAnalysis;
+        _matchMaking = matchMaking;
     }
     #endregion
 
@@ -59,6 +62,21 @@ public class GeographicController : Controller
         try
         {
             return _geographicRepo.Add(geographic).Result;
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(ex.Message + " " + ex.StackTrace + " " + ex.Source);
+        }
+
+    }
+
+    // POST: api/AdditionalPanchang
+    [HttpPost("AdditionalPanchang")]
+    public ActionResult<AdditionalPanchang> AdditionalPanchang(AdditionalPanchangDTO panchangDTO)
+    {
+        try
+        {
+            return _geographicRepo.AdditionalPanchang(panchangDTO).Result;
         }
         catch (Exception ex)
         {
@@ -138,6 +156,19 @@ public class GeographicController : Controller
         try
         {
             return _healthAnalysis.Name_HealthAnalysis(healthAnalysisDTO).Result;
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(ex.Message + " " + ex.StackTrace + " " + ex.Source);
+        }
+    }
+
+    [HttpPost("MatchMaking")]
+    public ActionResult<ReadMatchMaking> MatchMaking(AddMatchMaking matchMaking)
+    {
+        try
+        {
+            return _matchMaking.GetMatcMaking(matchMaking).Result;
         }
         catch (Exception ex)
         {

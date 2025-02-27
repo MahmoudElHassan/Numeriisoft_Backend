@@ -17,5 +17,5 @@ public class AddGeographicDTO
     public string SunSignAndDegree { get; set; }
     public string MoonSignAndDegree { get; set; }
 
-
+    public string PanchPakshi { get; set; } = "";
 }

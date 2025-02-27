@@ -35,9 +35,7 @@ public class Geographic
     public string Vara { get; set; }
     public string Month { get; set; }
     public string Ritu { get; set; }
-    [MaxLength(500)]
     public string Chandrabala { get; set; }
-    [MaxLength(500)]
     public string Tarabala { get; set; }
     public string Vedic_Ayana { get; set; }
 
@@ -72,5 +70,8 @@ public class Geographic
 
     public TaraChakra TaraChakra { get; set; }
     public GhatakData GhatakData { get; set; }
+
+    public string PanchPakshi { get; set; }
+    public Yama Yama { get; set; }
 
 }

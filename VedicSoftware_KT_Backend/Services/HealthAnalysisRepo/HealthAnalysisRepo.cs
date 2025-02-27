@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace VedicSoftware_KT_Backend;
 
@@ -28,8 +29,9 @@ public class HealthAnalysisRepo : IHealthAnalysisRepo
 
 
             #region Requirment 1
+
             // Variables
-            DateTime datetime = healthAnalysis.lifePath_Date;
+            DateTime lifePath = healthAnalysis.lifePath_Date;
             string total = "", str = "";
             int sum = 0, mainSum = 0;
             List<string> finalList = new() { "", "", "", "", "", "", "", "", "", };
@@ -38,7 +40,7 @@ public class HealthAnalysisRepo : IHealthAnalysisRepo
             List<int> result = new();
             StringBuilder builder = new StringBuilder();
 
-            string dateTimeString = healthAnalysis.birth_Date.Day.ToString() + datetime.Day.ToString() + datetime.Month.ToString() + datetime.Year.ToString();
+            string dateTimeString = healthAnalysis.birth_Date.Day.ToString() + lifePath.Day.ToString() + lifePath.Month.ToString() + lifePath.Year.ToString();
 
             int[] dateArray = dateTimeString
             .Where(char.IsDigit)
@@ -48,7 +50,7 @@ public class HealthAnalysisRepo : IHealthAnalysisRepo
             numberArray.Add(dateArray.ToString());
 
             // Sum the (Total = DD + MM + YYYY)
-            total = datetime.Day.ToString() + datetime.Month.ToString() + datetime.Year.ToString();
+            total = lifePath.Day.ToString() + lifePath.Month.ToString() + lifePath.Year.ToString();
 
             builder = BuilderCycle(total);
             numberArray = new(builder.ToString().Split(','));
@@ -113,9 +115,13 @@ public class HealthAnalysisRepo : IHealthAnalysisRepo
 
 
             #region Validation the Names
-            if (!healthAnalysis.firstName.All(char.IsLetter) ||
-                !healthAnalysis.middleName.All(char.IsLetter) ||
-                !healthAnalysis.lastName.All(char.IsLetter))
+            healthAnalysis.firstName = healthAnalysis.firstName.Trim().Replace(" ", "");
+            healthAnalysis.middleName = healthAnalysis.middleName.Trim().Replace(" ", "");
+            healthAnalysis.lastName = healthAnalysis.lastName.Trim().Replace(" ", "");
+
+            if (!IsValidName(healthAnalysis.firstName) ||
+                !IsValidName(healthAnalysis.middleName) ||
+                !IsValidName(healthAnalysis.lastName))
                 throw new ArgumentException("the names must be letters only!!");
             #endregion
 
@@ -202,7 +208,7 @@ public class HealthAnalysisRepo : IHealthAnalysisRepo
             // Requirment 5
             List<Content> resultArray = new();
             List<char> charArray = GetUniqueChars(healthAnalysis.firstName, healthAnalysis.middleName, healthAnalysis.lastName);
-            
+
             foreach (var ch in charArray)
             {
                 string contentId = "ALPH" + ch.ToString().ToUpper();
@@ -264,8 +270,6 @@ public class HealthAnalysisRepo : IHealthAnalysisRepo
         return sum;
     }
 
-
-
     List<string> ListOfReqTwo(string name)
     {
         try
@@ -326,41 +330,20 @@ public class HealthAnalysisRepo : IHealthAnalysisRepo
 
             // Waiting to check the values
             Dictionary<string, int> kabalaValue = new()
-        {
-            { "a", 1 },
-            { "b", 2 },
-            { "g", 3 },
-            { "d", 4 },
-            { "e", 5 },
-            { "v", 6 },
-            { "u", 6 },
-            { "w", 6 },
-            { "z", 7 },
-            { "h", 8 },
-            { "th", 9 },
-            { "i", 10 },
-            { "j", 10 },
-            { "y", 10 },
-            { "c", 11 },
-            { "k", 11 },
-            { "l", 12 },
-            { "m", 13 },
-            { "n", 14 },
-            { "x", 15 },
-            { "o", 16 },
-            { "f", 17 },
-            { "p", 17 },
-            { "ts", 18 },
-            { "tz", 18 },
-            { "q", 19 },
-            { "r", 20 },
-            { "s", 21 },
-            { "t", 22 },
-        };
+            {
+                { "a", 1 }, { "b", 2 }, { "g", 3 }, { "d", 4 }, { "e", 5 }, { "v", 6 },
+                { "u", 6 }, { "w", 6 }, { "z", 7 }, { "h", 8 }, { "th", 9 }, { "i", 10 },
+                { "j", 10 }, { "y", 10 }, { "c", 11 }, { "k", 11 }, { "l", 12 }, { "m", 13 },
+                { "n", 14 }, { "x", 15 }, { "o", 16 }, { "f", 17 }, { "p", 17 }, { "ts", 18 },
+                { "tz", 18 }, { "q", 19 }, { "r", 20 }, { "s", 21 }, { "t", 22 },
+            };
 
             for (int j = 0; j < charList.Count; j++)
             {
-                sum += kabalaValue[charList[j]];
+                if (charList[j] != " ")
+                {
+                    sum += kabalaValue[charList[j]];
+                }
             }
 
             result = LessThan_22(sum);
@@ -399,8 +382,6 @@ public class HealthAnalysisRepo : IHealthAnalysisRepo
             throw new NotImplementedException(ex.Message + " " + ex.StackTrace);
         }
     }
-
-
 
     int ValueOfReqThree(char[] array)
     {
@@ -463,8 +444,6 @@ public class HealthAnalysisRepo : IHealthAnalysisRepo
         }
     }
 
-
-
     int CalculateSum(string numberStr)
     {
         int sum = 0;
@@ -504,6 +483,7 @@ public class HealthAnalysisRepo : IHealthAnalysisRepo
 
         return result;
     }
+
     Content GetNumberDescriptionsFromDB(string contentId)
     {
         var content = _context.Set<NumberDescriptions>().Where(c => c.ContentID.Contains(contentId)).First();
@@ -516,7 +496,6 @@ public class HealthAnalysisRepo : IHealthAnalysisRepo
 
         return result;
     }
-
 
     static List<char> GetUniqueChars(string firstName, string middleName, string lastName)
     {
@@ -550,6 +529,23 @@ public class HealthAnalysisRepo : IHealthAnalysisRepo
         }
 
         return null;
+    }
+
+    static bool IsValidName(string input)
+    {
+        if (input == null) // Explicitly check for null
+        {
+            return false;
+        }
+        else if(input == "")
+        {
+            return true;
+        }
+        else {
+            //input = input.Trim().Replace(" ", "");
+            string pattern = @"^[a-zA-Z\s]+$"; // Letters and spaces only
+            return Regex.IsMatch(input, pattern);
+        }
     }
 
     #endregion

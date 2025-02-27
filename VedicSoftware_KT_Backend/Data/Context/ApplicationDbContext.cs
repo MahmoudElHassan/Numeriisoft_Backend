@@ -21,6 +21,7 @@ public class ApplicationDbContext : DbContext
     public virtual DbSet<MobileTwoDigits> MobileTwoDigits { get; set; }
     public virtual DbSet<DAILYREPORT> DAILYREPORT_ENG { get; set; }
     public virtual DbSet<NumberDescriptions> NumberDescriptions_ENG { get; set; }
+    public virtual DbSet<PANCHPAKSHI> PANCHPAKSHI { get; set; }
 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

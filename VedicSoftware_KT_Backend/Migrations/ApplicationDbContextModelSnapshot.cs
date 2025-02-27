@@ -281,6 +281,26 @@ namespace VedicSoftware_KT_Backend.Migrations
                     b.ToTable("NumberDescriptions_ENG");
                 });
 
+            modelBuilder.Entity("VedicSoftware_KT_Backend.PANCHPAKSHI", b =>
+                {
+                    b.Property<string>("Activities")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BirdName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Paksha")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("YAMA")
+                        .HasColumnType("int");
+
+                    b.Property<string>("day")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.ToTable("PANCHPAKSHI");
+                });
+
             modelBuilder.Entity("VedicSoftware_KT_Backend.Panchang", b =>
                 {
                     b.Property<string>("Date")
