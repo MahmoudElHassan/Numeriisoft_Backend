@@ -27,9 +27,7 @@ public class HealthAnalysisRepo : IHealthAnalysisRepo
         {
             ReadHealthAnalysis dbModel = new();
 
-
             #region Requirment 1
-
             // Variables
             DateTime lifePath = healthAnalysis.lifePath_Date;
             string total = "", str = "";
@@ -126,7 +124,7 @@ public class HealthAnalysisRepo : IHealthAnalysisRepo
             #endregion
 
 
-            #region Requirment 2 => Health_Number
+            #region Health_Number
             int firstReq2 = 0, middleReq2 = 0, lastReq2 = 0, sumReq2 = 0;
 
             if (healthAnalysis.firstName != "")
@@ -145,15 +143,45 @@ public class HealthAnalysisRepo : IHealthAnalysisRepo
             #endregion
 
 
-            #region Requirment 3 => Pythagorean
-            string letters = healthAnalysis.firstName + healthAnalysis.middleName + healthAnalysis.lastName;
-            char[] charsArray = letters.ToLower().ToCharArray();
-            string pythagoreanID = "HHIDN" + ValueOfReqThree(charsArray).ToString();
+            #region Pythagorean & Names Compound
+            string namesletters = healthAnalysis.firstName + healthAnalysis.middleName + healthAnalysis.lastName;
+
+            char[] charsArrayFirstName = healthAnalysis.firstName.Trim().ToLower().ToCharArray();
+            char[] charsArrayAllNames = namesletters.Trim().ToLower().ToCharArray();
+
+            string pythagoreanID = "HHIDN" + ValuePythagoreanID(charsArrayAllNames).ToString();
             dbModel.Pythagorean = GetNumberDescriptionsFromDB(pythagoreanID);
+
+            // Names Compound
+            string firstNamecompoundID = ValuesCompoundID(charsArrayFirstName).ToString();
+
+            string allNamescompoundID = ValuesCompoundID(charsArrayAllNames).ToString();
+
+            string firstNameForm = "As per your Name, First Name compound number is : ";
+            string allNamesForm = "As per your Name, FULL Name compound number is : ";
+
+            dbModel.Names_Compound = new()
+            {
+                FirstName = GetNumberCompoundFromDB(firstNamecompoundID, firstNameForm),
+                AllNames = GetNumberCompoundFromDB(allNamescompoundID, allNamesForm),
+            };
+
+            //List<string> firstNameAlpha = new();
+            //foreach (var alpha in charsArrayFirstName)
+            //{
+            //    firstNameAlpha.Add(alpha.ToString());
+            //}
+
+            //List<string> allNamesAlpha = new();
+            //foreach (var alpha in charsArrayAllNames)
+            //{
+            //    allNamesAlpha.Add(alpha.ToString());
+            //}
             #endregion
 
 
-            #region Requirment 4 => Bith Date & Life Path Date
+            #region Bith Date & Life Path Date
+
             if (healthAnalysis.lifePath_Date < healthAnalysis.birth_Date)
                 throw new ArgumentException("Update date cannot be before birth date.");
 
@@ -170,25 +198,23 @@ public class HealthAnalysisRepo : IHealthAnalysisRepo
             uDay = uDay.Length < 2 ? "0" + uDay : uDay;
 
             int tot = CalculateSum(bDay) + CalculateSum(bMonth) + CalculateSum(uYear);
-            int tot1 = ReduceToSingleDigit(tot);
-            int tot2 = ReduceToSingleDigit(tot1);
+            int totalResult = ReduceToSingleDigit(tot);
 
-            int pMon1 = tot2 + CalculateSum(uMonth);
-            int pMon2 = ReduceToSingleDigit(pMon1);
+            int uMonthSum = totalResult + CalculateSum(uMonth);
+            int uMonthResult = ReduceToSingleDigit(uMonthSum);
 
-            int pDay1 = pMon2 + CalculateSum(bDay);
-            int pDay2 = ReduceToSingleDigit(pDay1);
-            int pDay3 = ReduceToSingleDigit(pDay2);
+            int uDaySum = uMonthResult + CalculateSum(uDay);
+            int uDayResult = ReduceToSingleDigit(uDaySum);
 
             // Implement the values to get the data from DB
-            int PersonalYearNumber = tot2;
-            int PersonalMonthNumber = pMon2;
-            int PersonalDayNumber = pDay3;
-            string PerYearContentId = GetContentId(tot2, "PYN0");
-            string PerMonContentId = GetContentId(pMon2, "PM0");
-            string PerDayContentId = GetContentId(pDay3, "PD0");
-            string TDLIContentId = GetContentId(pDay3, "TDLI0");
-            string TDLAContentId = GetContentId(pDay3, "TDLA0");
+            int PersonalYearNumber = totalResult;
+            int PersonalMonthNumber = uMonthResult;
+            int PersonalDayNumber = uDayResult;
+            string PerYearContentId = GetContentId(totalResult, "PYN0");
+            string PerMonContentId = GetContentId(uMonthResult, "PM0");
+            string PerDayContentId = GetContentId(uDayResult, "PD0");
+            string TDLIContentId = GetContentId(uDayResult, "TDLI0");
+            string TDLAContentId = GetContentId(uDayResult, "TDLA0");
 
 
             dbModel.PersonalDayNumber = PersonalDayNumber;
@@ -203,26 +229,30 @@ public class HealthAnalysisRepo : IHealthAnalysisRepo
             #endregion
 
 
-            #region Requirment 5 & 6
+            #region Alphabet Content
 
             // Requirment 5
-            List<Content> resultArray = new();
-            List<char> charArray = GetUniqueChars(healthAnalysis.firstName, healthAnalysis.middleName, healthAnalysis.lastName);
+            //List<Content> resultArray = new();
+            //List<char> charArray = GetUniqueChars(healthAnalysis.firstName, healthAnalysis.middleName, healthAnalysis.lastName);
 
-            foreach (var ch in charArray)
+            //foreach (var ch in charArray)
+            //{
+            //    string contentId = "ALPH" + ch.ToString().ToUpper();
+            //    resultArray.Add(GetNumberDescriptionsFromDB(contentId));
+            //}
+
+            //dbModel.requirement_five = resultArray;
+
+            // Alphabet Content
+            string firstAlpha = healthAnalysis.firstName[0].ToString().ToUpper();
+            string lastAlpha = healthAnalysis.firstName[healthAnalysis.firstName.Length - 1].ToString().ToUpper();
+            string vowelAlpha = FindFirstRepeatedVowel(healthAnalysis.firstName).ToString().ToUpper();
+
+            dbModel.Alphabet_Content = new()
             {
-                string contentId = "ALPH" + ch.ToString().ToUpper();
-                resultArray.Add(GetNumberDescriptionsFromDB(contentId));
-            }
-
-            dbModel.requirement_five = resultArray;
-
-            // Requirment 6
-            dbModel.Requirment_Six = new()
-            {
-                FirstLetter = healthAnalysis.firstName[0],
-                LastLetter = healthAnalysis.firstName[healthAnalysis.firstName.Length - 1],
-                VowelLetter = FindFirstRepeatedVowel(healthAnalysis.firstName)
+                FirstLetter = GetAlphabetContentFromDB(firstAlpha),
+                LastLetter = GetAlphabetContentFromDB(lastAlpha),
+                VowelLetter = GetAlphabetContentFromDB(vowelAlpha)
             };
 
             #endregion
@@ -383,7 +413,7 @@ public class HealthAnalysisRepo : IHealthAnalysisRepo
         }
     }
 
-    int ValueOfReqThree(char[] array)
+    int ValuePythagoreanID(char[] array)
     {
         try
         {
@@ -444,6 +474,49 @@ public class HealthAnalysisRepo : IHealthAnalysisRepo
         }
     }
 
+    int ValuesCompoundID(char[] array)
+    {
+        try
+        {
+            List<string> values = new();
+            Dictionary<int, int> dic = new Dictionary<int, int>();
+            int result = 0;
+
+            // Check the values
+            // Waiting to check the values
+            Dictionary<string, int> ChaldeanAlpha = new Dictionary<string, int>()
+            {
+                {"a", 1}, {"b", 2}, {"c", 3}, {"d", 4}, {"e", 5},
+                {"u", 6}, {"o", 7}, {"f", 8}, {"i", 1}, {"k", 2},
+                {"g", 3}, {"m", 4}, {"h", 5}, {"v", 6}, {"z", 7},
+                {"p", 8}, {"j", 1}, {"r", 2}, {"l", 3}, {"t", 4},
+                {"n", 5}, {"w", 6}, {"q", 1}, {"s", 3}, {"x", 5},
+                {"y", 1}
+            };
+            for (int j = 0; j < array.ToList().Count; j++)
+            {
+                values.Add(ChaldeanAlpha[array.ToList()[j].ToString().ToLower()].ToString());
+            }
+
+            result = Sum(values);
+
+            //dic = values.GroupBy(x => x).ToDictionary(g => g.Key, g => g.Count());
+
+            //// Find the most repeated number
+            //if (dic.Any())
+            //{
+            //    var mostRepeated = dic.OrderByDescending(x => x.Value).First();
+            //    result = mostRepeated.Key;
+            //}
+
+            return result;
+        }
+        catch (Exception ex)
+        {
+            throw new NotImplementedException(ex.Message + " " + ex.StackTrace);
+        }
+    }
+
     int CalculateSum(string numberStr)
     {
         int sum = 0;
@@ -461,7 +534,13 @@ public class HealthAnalysisRepo : IHealthAnalysisRepo
     {
         while (number > 9)
         {
-            number = CalculateSum(number.ToString());
+            int sum = 0;
+            while (number > 0)
+            {
+                sum += number % 10;
+                number /= 10;
+            }
+            number = sum;
         }
         return number;
     }
@@ -492,6 +571,36 @@ public class HealthAnalysisRepo : IHealthAnalysisRepo
         {
             Description = content.Description,
             Title = content.Title,
+        };
+
+        return result;
+    }
+
+    AlphabetContent GetAlphabetContentFromDB(string alphabet)
+    {
+        string contentId = "ALPH" + alphabet.ToUpper();
+
+        var content = _context.Set<NumberDescriptions>().Where(c => c.ContentID.Contains(contentId)).First();
+
+        AlphabetContent result = new()
+        {
+            Alphabet = alphabet.ToUpper(),
+            Description = content.Description,
+            Title = content.Title,
+        };
+
+        return result;
+    }
+
+    NamesContent GetNumberCompoundFromDB(string compundId, string form)
+    {
+        string contentId = "CHLCOMP" + compundId;
+        var content = _context.Set<NumberDescriptions>().Where(c => c.ContentID.Contains(contentId)).First();
+
+        NamesContent result = new()
+        {
+            Value = form + compundId.ToUpper(),
+            Description = content.Description,
         };
 
         return result;
@@ -537,11 +646,12 @@ public class HealthAnalysisRepo : IHealthAnalysisRepo
         {
             return false;
         }
-        else if(input == "")
+        else if (input == "")
         {
             return true;
         }
-        else {
+        else
+        {
             //input = input.Trim().Replace(" ", "");
             string pattern = @"^[a-zA-Z\s]+$"; // Letters and spaces only
             return Regex.IsMatch(input, pattern);

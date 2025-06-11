@@ -15,8 +15,9 @@ public class ReadHealthAnalysis
     public Content PerDayContentId { get; set; }
     public Content TDLIContentId { get; set; }
     public Content TDLAContentId { get; set; }
-    public IEnumerable<Content> requirement_five { get; set; }
-    public Requirment_Six Requirment_Six { get; set; }
+    //public IEnumerable<Content> requirement_five { get; set; }
+    public Alphabet Alphabet_Content { get; set; }
+    public NameCompound Names_Compound { get; set; }
 }
 
 

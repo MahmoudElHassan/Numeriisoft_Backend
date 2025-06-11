@@ -6,10 +6,29 @@ public class Content
     public string Title { get; set; }
 }
 
-
-public class Requirment_Six
+public class AlphabetContent
 {
-    public char FirstLetter { get; set; }
-    public char? VowelLetter { get; set; }
-    public char LastLetter { get; set; }
+    public string Alphabet { get; set; }
+    public string Description { get; set; }
+    public string Title { get; set; }
+}
+
+public class Alphabet
+{
+    public AlphabetContent FirstLetter { get; set; }
+    public AlphabetContent VowelLetter { get; set; }
+    public AlphabetContent LastLetter { get; set; }
+}
+
+
+public class NamesContent
+{
+    public string Value { get; set; }
+    public string Description { get; set; }
+}
+
+public class NameCompound 
+{
+    public NamesContent FirstName { get; set; }
+    public NamesContent AllNames { get; set; }
 }
