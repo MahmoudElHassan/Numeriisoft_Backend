@@ -105,7 +105,7 @@ public class HealthAnalysisRepo : IHealthAnalysisRepo
             }
 
             dbModel.requirement_one = result;
-            dbModel.birthAndLifeBath_Number = healthAnalysis.birth_Date.Day.ToString() + sum.ToString();
+            dbModel.birthAndLifeBath_Number = sum.ToString();
 
             string birthDateAndLifeBathId = "BDNLPN" + dbModel.birthAndLifeBath_Number;
             dbModel.birthAndLifeBath_Content = GetNumberDescriptionsFromDB(birthDateAndLifeBathId);

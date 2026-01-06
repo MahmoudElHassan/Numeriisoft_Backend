@@ -78,11 +78,19 @@ public class VastuRepo : IVastuRepo
         int hight = Convert.ToInt32(Math.Ceiling(vastuAreaDTO.Height / 1.5));
         #endregion
 
+        //New Length=ROUNDUP((C5-(2*C5/9))/1.5,0)
+        //New Width =ROUNDUP((C6-(2*C6/9))/1.5,0)
+        //New Height =C7/1.5
+
+        double newLength = Math.Ceiling((length - (2.0 * length / 9.0)) / 1.5);
+        double newWidth = Math.Ceiling((width - (2.0 * width / 9.0)) / 1.5);
+        double newHight = Math.Ceiling(hight / 1.5);
+        
         # region Remainder Values
-        int aay = length * 8 % 12;
-        int vyay = width * 9 % 10;
-        int yoni = width * 3 % 8;
-        int home_Nakshatra = length * 8 % 27;
+        int aay = (int)newLength * 8 % 12;
+        int vyay = (int)newWidth * 9 % 10;
+        int yoni = (int)newWidth * 3 % 8;
+        int home_Nakshatra = (int)newLength * 8 % 27;
         int rksha = 0;
         if (vastuAreaDTO.HomeOwner_Nakshatra > 0)
         {
@@ -95,9 +103,9 @@ public class VastuRepo : IVastuRepo
         {
             rksha = home_Nakshatra;
         }
-        int vaara = hight * 9 % 7;
-        int tithi = hight * 9 % 30;
-        int aysh = length * width * 27 % 100;
+        int vaara = (int)newHight * 9 % 7;
+        int tithi = (int)newHight * 9 % 30;
+        int aysh = (int)newLength * width * 27 % 100;
 
         //int[] values = new int[] { aay, vyay, yoni, rksha, vaara, tithi, aysh };
 
